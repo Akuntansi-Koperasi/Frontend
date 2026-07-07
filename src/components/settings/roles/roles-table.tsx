@@ -25,9 +25,11 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 interface RolesTableProps {
   data: Array<RoleRecord>;
+  isLoading?: boolean;
   pagination: {
     pageIndex: number;
     pageSize: number;
@@ -45,6 +47,7 @@ interface RolesTableProps {
 
 export function RolesTable({
   data,
+  isLoading,
   pagination,
   canManage,
   canDelete,
@@ -55,6 +58,8 @@ export function RolesTable({
   onPageSizeChange,
 }: RolesTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
+  const hasRows = data.length > 0;
+  const isInitialLoading = Boolean(isLoading) && !hasRows;
 
   const [roleToDelete, setRoleToDelete] = React.useState<RoleRecord | null>(
     null,
@@ -182,15 +187,16 @@ export function RolesTable({
     }
   };
 
-  const hasRows = table.getRowModel().rows.length > 0;
-
   return (
     <>
       <Card className="shadow-lg border-3 border-slate-200 p-0">
         <CardContent className="p-0">
-          <Table>
-            <TableHeader className="bg-slate-50/50">
-              {table.getHeaderGroups().map((headerGroup) => (
+          {isInitialLoading ? (
+            <TableSkeleton columns={columns.length} />
+          ) : (
+            <Table>
+              <TableHeader className="bg-slate-50/50">
+                {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id} className="hover:bg-transparent">
                   {headerGroup.headers.map((header, index) => {
                     let alignClass = "text-center";
@@ -211,7 +217,7 @@ export function RolesTable({
               ))}
             </TableHeader>
             <TableBody>
-              {hasRows ? (
+              {table.getRowModel().rows.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id} className="hover:bg-slate-50">
                     {row.getVisibleCells().map((cell, index) => {
@@ -243,14 +249,17 @@ export function RolesTable({
               )}
             </TableBody>
           </Table>
+          )}
 
-          <DataTablePagination
+          {!isInitialLoading && (
+            <DataTablePagination
             pageIndex={pagination.pageIndex}
             pageCount={pagination.pageCount}
             pageSize={pagination.pageSize}
             onPageChange={handlePageChange}
             onPageSizeChange={handlePageSizeChange}
-          />
+            />
+          )}
         </CardContent>
       </Card>
 

@@ -1,6 +1,6 @@
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
@@ -18,7 +18,6 @@ import { getPermissionAccess } from "@/services/permissionService";
 
 import { UserAddDialog } from "@/components/settings/users/user-add-dialog";
 import { UsersTable } from "@/components/settings/users/users-table";
-import { TableSkeleton } from "@/components/ui/table-skeleton";
 import HeaderComp from "@/components/shared/header-comp";
 import { SearchBar } from "@/components/shared/search-bar";
 
@@ -104,8 +103,7 @@ function RouteComponent() {
   const pageCount = usersQuery.data
     ? Math.max(1, Math.ceil(usersQuery.data.total / usersQuery.data.per_page))
     : 1;
-  const safePage = Math.min(Math.max(page, 1), pageCount);
-  const pageIndex = safePage - 1;
+  const pageIndex = Math.max(page - 1, 0);
 
   const pagination = {
     pageIndex,
@@ -131,15 +129,7 @@ function RouteComponent() {
     };
   };
 
-  useEffect(() => {
-    if (safePage !== page) {
-      navigate({
-        to: "/settings/users",
-        search: (prev: any) => ({ ...prev, page: safePage }),
-        replace: true,
-      });
-    }
-  }, [navigate, page, safePage]);
+  
 
   const handleSearchChange = (value: string) => {
     navigate({
@@ -202,73 +192,62 @@ function RouteComponent() {
 
   return (
     <>
-      {usersQuery.isLoading ? (
-        <div className="flex flex-col gap-6">
-          <div className="h-10 rounded-lg bg-slate-200 animate-pulse" />
-          <div className="h-10 rounded-lg bg-slate-100 animate-pulse" />
-          <div className="rounded-lg border-2 border-slate-200 bg-white overflow-hidden">
-            <TableSkeleton columns={4} rows={10} />
-          </div>
-        </div>
-      ) : (
-        <>
-          <HeaderComp
-            title="Manajemen Pengguna"
-            description="Kelola akun akses anggota"
-            icon={<Plus />}
-            actionLabel={canManage ? "Aktifkan Pengguna" : undefined}
-            onAction={canManage ? () => setOpen(true) : undefined}
-          />
+      <HeaderComp
+        title="Manajemen Pengguna"
+        description="Kelola akun akses anggota"
+        icon={<Plus />}
+        actionLabel={canManage ? "Aktifkan Pengguna" : undefined}
+        onAction={canManage ? () => setOpen(true) : undefined}
+      />
 
-          <UserAddDialog
-            open={open}
-            onOpenChange={(isOpen) => {
-              setOpen(isOpen);
-              if (!isOpen) setAddErrors(null);
-            }}
-            onCreate={handleAdd}
-            errors={addErrors}
-            anggotaOptions={anggotaDropdownQuery.data ?? []}
-            roleOptions={roleDropdownQuery.data ?? []}
-          />
+      <UserAddDialog
+        open={open}
+        onOpenChange={(isOpen) => {
+          setOpen(isOpen);
+          if (!isOpen) setAddErrors(null);
+        }}
+        onCreate={handleAdd}
+        errors={addErrors}
+        anggotaOptions={anggotaDropdownQuery.data ?? []}
+        roleOptions={roleDropdownQuery.data ?? []}
+      />
 
-          <SearchBar
-            placeholder="Cari pengguna..."
-            className="mb-4"
-            value={searchQuery ?? ""}
-            onChange={(event) => handleSearchChange(event.target.value)}
-          />
+      <SearchBar
+        placeholder="Cari pengguna..."
+        className="mb-4"
+        value={searchQuery ?? ""}
+        onChange={(event) => handleSearchChange(event.target.value)}
+      />
 
-          <UsersTable
-            data={usersQuery.data?.data ?? []}
-            pagination={pagination}
-            canManage={canManage}
-            canDelete={canDelete}
-            onPageChange={(newPageIndex: number) => {
-              navigate({
-                to: "/settings/users",
-                search: (prev: any) => ({ ...prev, page: newPageIndex + 1 }),
-                replace: true,
-              });
-            }}
-            onPageSizeChange={(newPageSize: number) => {
-              navigate({
-                to: "/settings/users",
-                search: (prev: any) => ({
-                  ...prev,
-                  per_page: newPageSize,
-                  page: 1,
-                }),
-                replace: true,
-              });
-            }}
-            onUpdate={handleEdit}
-            onDelete={handleDelete}
-            editErrors={editErrors}
-            roleOptions={roleDropdownQuery.data ?? []}
-          />
-        </>
-      )}
+      <UsersTable
+        data={usersQuery.data?.data ?? []}
+        isLoading={usersQuery.isLoading}
+        pagination={pagination}
+        canManage={canManage}
+        canDelete={canDelete}
+        onPageChange={(newPageIndex: number) => {
+          navigate({
+            to: "/settings/users",
+            search: (prev: any) => ({ ...prev, page: newPageIndex + 1 }),
+            replace: true,
+          });
+        }}
+        onPageSizeChange={(newPageSize: number) => {
+          navigate({
+            to: "/settings/users",
+            search: (prev: any) => ({
+              ...prev,
+              per_page: newPageSize,
+              page: 1,
+            }),
+            replace: true,
+          });
+        }}
+        onUpdate={handleEdit}
+        onDelete={handleDelete}
+        editErrors={editErrors}
+        roleOptions={roleDropdownQuery.data ?? []}
+      />
     </>
   );
 }

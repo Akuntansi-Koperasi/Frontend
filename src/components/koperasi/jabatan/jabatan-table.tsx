@@ -14,6 +14,7 @@ import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import type { JabatanRecord } from "./types";
 
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 import {
   Table,
   TableBody,
@@ -28,6 +29,7 @@ import { Card, CardContent } from "@/components/ui/card";
 
 interface JabatanTableProps {
   data: Array<JabatanRecord>;
+  isLoading?: boolean;
   pagination: {
     pageIndex: number;
     pageSize: number;
@@ -59,6 +61,7 @@ interface JabatanTableProps {
 
 export function JabatanTable({
   data,
+  isLoading,
   pagination,
   canManage,
   canDelete,
@@ -186,12 +189,16 @@ export function JabatanTable({
 
   // deletion handled by parent via onDelete
   const hasRows = table.getRowModel().rows.length > 0;
+  const isInitialLoading = Boolean(isLoading) && !hasRows;
 
   return (
     <>
       <Card className="shadow-lg border-3 border-slate-200 p-0">
         <CardContent className="p-0">
-          <Table>
+          {isInitialLoading ? (
+            <TableSkeleton columns={columns.length} />
+          ) : (
+            <Table>
             <TableHeader className="bg-slate-50/50">
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id} className="hover:bg-transparent">
@@ -246,14 +253,17 @@ export function JabatanTable({
               )}
             </TableBody>
           </Table>
+          )}
 
-          <DataTablePagination
-            pageIndex={pagination.pageIndex}
-            pageCount={pagination.pageCount}
-            pageSize={pagination.pageSize}
-            onPageChange={onPageChange}
-            onPageSizeChange={onPageSizeChange}
-          />
+          {!isInitialLoading && (
+            <DataTablePagination
+              pageIndex={pagination.pageIndex}
+              pageCount={pagination.pageCount}
+              pageSize={pagination.pageSize}
+              onPageChange={onPageChange}
+              onPageSizeChange={onPageSizeChange}
+            />
+          )}
         </CardContent>
       </Card>
       {/* Dialogs moved into table (add/edit/delete) */}

@@ -23,9 +23,11 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 interface ProdukSimpananTableProps {
   data: Array<ProdukSimpananRecord>;
+  isLoading?: boolean;
   pagination: {
     pageIndex: number;
     pageSize: number;
@@ -48,6 +50,7 @@ interface ProdukSimpananTableProps {
 
 export function ProdukSimpananTable({
   data,
+  isLoading,
   pagination,
   onPageChange,
   onPageSizeChange,
@@ -218,34 +221,40 @@ export function ProdukSimpananTable({
     },
   });
 
+  const hasRows = table.getRowModel().rows.length > 0;
+  const isInitialLoading = Boolean(isLoading) && !hasRows;
+
   return (
     <>
       <Card className="shadow-lg border-3 border-slate-200 p-0">
         <CardContent className="p-0">
-          <Table>
-            <TableHeader className="bg-slate-50/50">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id} className="hover:bg-transparent">
-                  {headerGroup.headers.map((header, index) => {
-                    let alignClass = "text-center";
-                    if (index === 1 || index === 5) alignClass = "text-left";
+          {isInitialLoading ? (
+            <TableSkeleton columns={columns.length} />
+          ) : (
+            <Table>
+              <TableHeader className="bg-slate-50/50">
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                    {headerGroup.headers.map((header, index) => {
+                      let alignClass = "text-center";
+                      if (index === 1 || index === 5) alignClass = "text-left";
 
-                    return (
-                      <TableHead
-                        key={header.id}
-                        className={`font-semibold text-slate-900 ${alignClass}`}
-                      >
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
-                            )}
-                      </TableHead>
-                    );
-                  })}
-                </TableRow>
-              ))}
+                      return (
+                        <TableHead
+                          key={header.id}
+                          className={`font-semibold text-slate-900 ${alignClass}`}
+                        >
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(
+                                header.column.columnDef.header,
+                                header.getContext(),
+                              )}
+                        </TableHead>
+                      );
+                    })}
+                  </TableRow>
+                ))}
             </TableHeader>
             <TableBody>
               {table.getRowModel().rows.length ? (
@@ -281,14 +290,17 @@ export function ProdukSimpananTable({
               )}
             </TableBody>
           </Table>
+          )}
 
-          <DataTablePagination
-            pageIndex={pagination.pageIndex}
-            pageCount={pagination.pageCount}
-            pageSize={pagination.pageSize}
-            onPageChange={onPageChange}
-            onPageSizeChange={onPageSizeChange}
-          />
+          {!isInitialLoading && (
+            <DataTablePagination
+              pageIndex={pagination.pageIndex}
+              pageCount={pagination.pageCount}
+              pageSize={pagination.pageSize}
+              onPageChange={onPageChange}
+              onPageSizeChange={onPageSizeChange}
+            />
+          )}
         </CardContent>
       </Card>
 

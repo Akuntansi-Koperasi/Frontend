@@ -26,6 +26,7 @@ import { DataTablePagination } from "@/components/data-table-pagination";
 
 interface ProdukPinjamanTableProps {
   data: Array<ProdukPinjamanRecord>;
+  isLoading?: boolean;
   pagination: {
     pageIndex: number;
     pageSize: number;
@@ -48,6 +49,7 @@ interface ProdukPinjamanTableProps {
 
 export function ProdukPinjamanTable({
   data,
+  isLoading,
   pagination,
   onPageChange,
   onPageSizeChange,
@@ -62,6 +64,8 @@ export function ProdukPinjamanTable({
   editErrors,
   onEditClose,
 }: ProdukPinjamanTableProps) {
+  const hasRows = data.length > 0;
+  const isInitialLoading = Boolean(isLoading) && !hasRows;
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [editOpen, setEditOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
@@ -266,6 +270,17 @@ export function ProdukPinjamanTable({
                     })}
                   </TableRow>
                 ))
+              ) : isInitialLoading ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="h-24 text-center"
+                  >
+                    <div className="flex items-center justify-center">
+                      <div className="animate-pulse text-slate-500">Memuat...</div>
+                    </div>
+                  </TableCell>
+                </TableRow>
               ) : (
                 <TableRow>
                   <TableCell
@@ -279,13 +294,15 @@ export function ProdukPinjamanTable({
             </TableBody>
           </Table>
 
-          <DataTablePagination
-            pageIndex={pagination.pageIndex}
-            pageCount={pagination.pageCount}
-            pageSize={pagination.pageSize}
-            onPageChange={onPageChange}
-            onPageSizeChange={onPageSizeChange}
-          />
+          {!isInitialLoading && (
+            <DataTablePagination
+              pageIndex={pagination.pageIndex}
+              pageCount={pagination.pageCount}
+              pageSize={pagination.pageSize}
+              onPageChange={onPageChange}
+              onPageSizeChange={onPageSizeChange}
+            />
+          )}
         </CardContent>
       </Card>
 

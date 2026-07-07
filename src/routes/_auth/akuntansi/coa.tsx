@@ -9,7 +9,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { CoaTable } from "@/components/akuntansi/coa/coa-table";
 import { SearchBar } from "@/components/shared/search-bar";
 import HeaderComp from "@/components/shared/header-comp";
-import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 import {
   createCoa,
@@ -172,47 +171,36 @@ function RouteComponent() {
 
   return (
     <>
-      {coaQuery.isLoading ? (
-        <div className="flex flex-col gap-6">
-          <div className="h-10 rounded-lg bg-slate-200 animate-pulse" />
-          <div className="h-10 rounded-lg bg-slate-100 animate-pulse" />
-          <div className="rounded-lg border-2 border-slate-200 bg-white overflow-hidden">
-            <TableSkeleton columns={5} rows={10} />
-          </div>
-        </div>
-      ) : (
-        <>
-          <HeaderComp
-            title="Chart of Accounts"
-            description="Kelola Chart of Accounts"
-            icon={<Plus />}
-            actionLabel={canManage ? "Tambah COA" : undefined}
-            onAction={canManage ? () => setAddOpen(true) : undefined}
-          />
+      <HeaderComp
+        title="Chart of Accounts"
+        description="Kelola Chart of Accounts"
+        icon={<Plus />}
+        actionLabel={canManage ? "Tambah COA" : undefined}
+        onAction={canManage ? () => setAddOpen(true) : undefined}
+      />
 
-          <SearchBar
-            placeholder="Cari COA..."
-            className="mb-4"
-            value={search.search ?? ""}
-            onChange={(event) => handleSearchChange(event.target.value)}
-          />
+      <SearchBar
+        placeholder="Cari COA..."
+        className="mb-4"
+        value={search.search ?? ""}
+        onChange={(event) => handleSearchChange(event.target.value)}
+      />
 
-          <CoaTable
-            data={coaQuery.data?.data ?? []}
-            pagination={pagination}
-            canManage={canManage}
-            canDelete={canDelete}
-            onPageChange={handlePageChange}
-            onPageSizeChange={handlePageSizeChange}
-            onAdd={handleAdd}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-            addOpen={addOpen}
-            onAddOpenChange={setAddOpen}
-            kategoriOptions={kategoriQuery.data ?? []}
-          />
-        </>
-      )}
+      <CoaTable
+        data={coaQuery.data?.data ?? []}
+        isLoading={coaQuery.isLoading}
+        pagination={pagination}
+        canManage={canManage}
+        canDelete={canDelete}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        onAdd={handleAdd}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        addOpen={addOpen}
+        onAddOpenChange={setAddOpen}
+        kategoriOptions={kategoriQuery.data ?? []}
+      />
     </>
   );
 }

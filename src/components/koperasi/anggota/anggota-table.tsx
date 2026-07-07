@@ -19,6 +19,7 @@ import type {
 } from "./types";
 
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ import {
 
 interface AnggotaTableProps {
   data: Array<AnggotaRecord>;
+  isLoading?: boolean;
   pagination: {
     pageIndex: number;
     pageSize: number;
@@ -99,6 +101,7 @@ function AksesBadge({ akses }: { akses: string | null }) {
 
 export function AnggotaTable({
   data,
+  isLoading,
   pagination,
   canManage,
   canDelete,
@@ -260,12 +263,16 @@ export function AnggotaTable({
   });
 
   const hasRows = table.getRowModel().rows.length > 0;
+  const isInitialLoading = Boolean(isLoading) && !hasRows;
 
   return (
     <>
       <Card className="shadow-lg border-3 border-slate-200 p-0">
         <CardContent className="p-0">
-          <Table>
+          {isInitialLoading ? (
+            <TableSkeleton columns={columns.length} />
+          ) : (
+            <Table>
             <TableHeader className="bg-slate-50/50">
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id} className="hover:bg-transparent">
@@ -320,14 +327,17 @@ export function AnggotaTable({
               )}
             </TableBody>
           </Table>
+          )}
 
-          <DataTablePagination
-            pageIndex={pagination.pageIndex}
-            pageCount={pagination.pageCount}
-            pageSize={pagination.pageSize}
-            onPageChange={onPageChange}
-            onPageSizeChange={onPageSizeChange}
-          />
+          {!isInitialLoading && (
+            <DataTablePagination
+              pageIndex={pagination.pageIndex}
+              pageCount={pagination.pageCount}
+              pageSize={pagination.pageSize}
+              onPageChange={onPageChange}
+              onPageSizeChange={onPageSizeChange}
+            />
+          )}
         </CardContent>
       </Card>
 

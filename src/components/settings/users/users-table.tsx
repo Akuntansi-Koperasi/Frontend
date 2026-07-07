@@ -25,9 +25,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 interface UsersTableProps {
   data: Array<UserRecord>;
+  isLoading?: boolean;
   pagination: {
     pageIndex: number;
     pageSize: number;
@@ -48,6 +50,7 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function UsersTable({
   data,
+  isLoading,
   pagination,
   canManage,
   canDelete,
@@ -64,6 +67,9 @@ export function UsersTable({
     null,
   );
   const [userToEdit, setUserToEdit] = React.useState<UserRecord | null>(null);
+
+  const hasRows = data.length > 0;
+  const isInitialLoading = Boolean(isLoading) && !hasRows;
 
   const handlePageChange = (newPageIndex: number) => {
     if (typeof onPageChange === "function") onPageChange(newPageIndex);
@@ -172,13 +178,14 @@ export function UsersTable({
     pageCount: pagination.pageCount,
   });
 
-  const hasRows = table.getRowModel().rows.length > 0;
-
   return (
     <>
       <Card className="shadow-lg border-3 border-slate-200 p-0">
         <CardContent className="p-0">
-          <Table>
+          {isInitialLoading ? (
+            <TableSkeleton columns={columns.length} />
+          ) : (
+            <Table>
             <TableHeader className="bg-slate-50/50">
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id} className="hover:bg-transparent">
@@ -201,7 +208,7 @@ export function UsersTable({
               ))}
             </TableHeader>
             <TableBody>
-              {hasRows ? (
+              {table.getRowModel().rows.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id} className="hover:bg-slate-50">
                     {row.getVisibleCells().map((cell, index) => {
@@ -233,14 +240,17 @@ export function UsersTable({
               )}
             </TableBody>
           </Table>
+          )}
 
-          <DataTablePagination
+          {!isInitialLoading && (
+            <DataTablePagination
             pageIndex={pagination.pageIndex}
             pageCount={pagination.pageCount}
             pageSize={pagination.pageSize}
             onPageChange={handlePageChange}
             onPageSizeChange={handlePageSizeChange}
           />
+          )}
         </CardContent>
       </Card>
 

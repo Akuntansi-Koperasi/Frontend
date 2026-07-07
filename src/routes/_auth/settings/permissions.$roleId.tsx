@@ -167,8 +167,7 @@ function RouteComponent() {
 
   const total = filtered.length;
   const pageCount = Math.max(1, Math.ceil(total / per_page));
-  const safePage = Math.min(Math.max(page, 1), pageCount);
-  const pageIndex = safePage - 1;
+  const pageIndex = Math.max(page - 1, 0);
   const paginated = filtered.slice(
     pageIndex * per_page,
     pageIndex * per_page + per_page,
@@ -238,17 +237,6 @@ function RouteComponent() {
       return false;
     }
   };
-
-  useEffect(() => {
-    if (safePage !== page) {
-      navigate({
-        to: "/settings/permissions/$roleId",
-        params: { roleId },
-        search: (prev: any) => ({ ...prev, page: safePage }),
-        replace: true,
-      });
-    }
-  }, [navigate, page, roleId, safePage]);
 
   const isPageLoading =
     allPermissionsQuery.isLoading || rolePermissionsQuery.isLoading;

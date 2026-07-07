@@ -9,7 +9,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { RekeningSimpananTable } from "@/components/simpanan/rekening-simpanan/rekening-simpanan-table";
 import { SearchBar } from "@/components/shared/search-bar";
 import HeaderComp from "@/components/shared/header-comp";
-import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 import {
   createRekeningSimpanan,
@@ -179,48 +178,37 @@ function RouteComponent() {
 
   return (
     <>
-      {rekeningQuery.isLoading ? (
-        <div className="flex flex-col gap-6">
-          <div className="h-10 rounded-lg bg-slate-200 animate-pulse" />
-          <div className="h-10 rounded-lg bg-slate-100 animate-pulse" />
-          <div className="rounded-lg border-2 border-slate-200 bg-white overflow-hidden">
-            <TableSkeleton columns={5} rows={10} />
-          </div>
-        </div>
-      ) : (
-        <>
-          <HeaderComp
-            title="Rekening Simpanan"
-            description="Kelola rekening simpanan"
-            icon={<Plus />}
-            actionLabel={canManage ? "Tambah Rekening" : undefined}
-            onAction={canManage ? () => setAddOpen(true) : undefined}
-          />
+      <HeaderComp
+        title="Rekening Simpanan"
+        description="Kelola rekening simpanan"
+        icon={<Plus />}
+        actionLabel={canManage ? "Tambah Rekening" : undefined}
+        onAction={canManage ? () => setAddOpen(true) : undefined}
+      />
 
-          <SearchBar
-            placeholder="Cari rekening simpanan..."
-            className="mb-4"
-            value={search.search ?? ""}
-            onChange={(event) => handleSearchChange(event.target.value)}
-          />
+      <SearchBar
+        placeholder="Cari rekening simpanan..."
+        className="mb-4"
+        value={search.search ?? ""}
+        onChange={(event) => handleSearchChange(event.target.value)}
+      />
 
-          <RekeningSimpananTable
-            data={rekeningQuery.data?.data ?? []}
-            pagination={pagination}
-            canManage={canManage}
-            canDelete={canDelete}
-            onPageChange={handlePageChange}
-            onPageSizeChange={handlePageSizeChange}
-            onAdd={handleAdd}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-            addOpen={addOpen}
-            onAddOpenChange={setAddOpen}
-            anggotaOptions={anggotaQuery.data ?? []}
-            produkOptions={produkQuery.data ?? []}
-          />
-        </>
-      )}
+      <RekeningSimpananTable
+        data={rekeningQuery.data?.data ?? []}
+        isLoading={rekeningQuery.isLoading}
+        pagination={pagination}
+        canManage={canManage}
+        canDelete={canDelete}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        onAdd={handleAdd}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        addOpen={addOpen}
+        onAddOpenChange={setAddOpen}
+        anggotaOptions={anggotaQuery.data ?? []}
+        produkOptions={produkQuery.data ?? []}
+      />
     </>
   );
 }
