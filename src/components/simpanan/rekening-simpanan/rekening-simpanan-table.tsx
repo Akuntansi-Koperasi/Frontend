@@ -5,14 +5,9 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { ArrowUpDown, Eye, Pencil, ReceiptText, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 
-import {
-  MOCK_ANGGOTA_OPTIONS,
-  MOCK_PRODUK_SIMPANAN_OPTIONS,
-  MOCK_REKENING_TRANSACTIONS,
-} from "./types";
+import { MOCK_REKENING_TRANSACTIONS } from "./types";
 import { RekeningSimpananAddDialog } from "./rekening-simpanan-add-dialog";
 import { RekeningSimpananDeleteDialog } from "./rekening-simpanan-delete-dialog";
 import { RekeningSimpananEditDialog } from "./rekening-simpanan-edit-dialog";
@@ -23,7 +18,6 @@ import type { RekeningSimpananRecord, RekeningTransaction } from "./types";
 
 import { DataTablePagination } from "@/components/data-table-pagination";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -43,17 +37,26 @@ interface RekeningSimpananTableProps {
     pageCount: number;
     total: number;
   };
+  canManage?: boolean;
+  canDelete?: boolean;
   onPageChange: (newPageIndex: number) => void;
   onPageSizeChange: (pageSize: number) => void;
-  onAdd: (
-    payload: Omit<RekeningSimpananRecord, "id" | "statusTagih"> & {
-      statusTagih?: RekeningSimpananRecord["statusTagih"];
-    },
-  ) => void;
-  onEdit: (payload: RekeningSimpananRecord) => void;
-  onDelete: (id: number) => void;
+  onAdd: (payload: {
+    anggota_id: number;
+    produk_simpanan_id: number;
+    suku_bunga_tahunan?: number;
+  }) => Promise<boolean>;
+  onEdit: (payload: {
+    id: number;
+    anggota_id: number;
+    produk_simpanan_id: number;
+    suku_bunga_tahunan?: number;
+  }) => Promise<boolean>;
+  onDelete: (id: number) => Promise<boolean>;
   addOpen: boolean;
   onAddOpenChange: (open: boolean) => void;
+  anggotaOptions?: Array<{ id: number; nama: string }>;
+  produkOptions?: Array<{ id: number; nama: string }>;
 }
 
 const formatRupiah = (value: number) => `Rp ${value.toLocaleString("id-ID")}`;
@@ -61,6 +64,8 @@ const formatRupiah = (value: number) => `Rp ${value.toLocaleString("id-ID")}`;
 export function RekeningSimpananTable({
   data,
   pagination,
+  canManage,
+  canDelete,
   onPageChange,
   onPageSizeChange,
   onAdd,
@@ -68,6 +73,8 @@ export function RekeningSimpananTable({
   onDelete,
   addOpen,
   onAddOpenChange,
+  anggotaOptions,
+  produkOptions,
 }: RekeningSimpananTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
 
@@ -84,20 +91,6 @@ export function RekeningSimpananTable({
   const [selectedRekening, setSelectedRekening] = React.useState<
     RekeningSimpananRecord | undefined
   >();
-
-  const [isDeletingLocal, setIsDeletingLocal] = React.useState(false);
-
-  const anggotaById = React.useMemo(() => {
-    return new Map(
-      MOCK_ANGGOTA_OPTIONS.map((anggota) => [anggota.id, anggota]),
-    );
-  }, []);
-
-  const produkById = React.useMemo(() => {
-    return new Map(
-      MOCK_PRODUK_SIMPANAN_OPTIONS.map((produk) => [produk.id, produk]),
-    );
-  }, []);
 
   const selectedTransactions = React.useMemo<Array<RekeningTransaction>>(
     () =>
@@ -128,18 +121,16 @@ export function RekeningSimpananTable({
     return `Rp ${last.saldo.toLocaleString("id-ID")}`;
   }, [selectedTransactions]);
 
-  const handleDeleteConfirm = async (id: number) => {
-    setIsDeletingLocal(true);
+  const handleDeleteConfirm = async (id: number): Promise<boolean> => {
     try {
-      await Promise.resolve();
-      onDelete(id);
-      toast.success("Rekening simpanan berhasil dihapus");
-      setDeleteOpen(false);
-      setDeleting(undefined);
+      const success = await onDelete(id);
+      if (success) {
+        setDeleteOpen(false);
+        setDeleting(undefined);
+      }
+      return success;
     } catch {
-      toast.error("Gagal menghapus rekening simpanan");
-    } finally {
-      setIsDeletingLocal(false);
+      return false;
     }
   };
 
@@ -156,22 +147,12 @@ export function RekeningSimpananTable({
       ),
     },
     {
-      accessorKey: "anggota",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          className="p-0 hover:bg-transparent font-semibold text-slate-900 justify-start cursor-pointer"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Anggota
-          <ArrowUpDown className="ml-2 h-4 w-4 text-muted-foreground" />
-        </Button>
-      ),
-      accessorFn: (row) => anggotaById.get(row.anggotaId)?.nama ?? "",
+      id: "anggota",
+      header: () => <div className="font-semibold text-slate-900">Anggota</div>,
       cell: ({ row }) => {
-        const anggota = anggotaById.get(row.original.anggotaId);
-        const fallback = anggota
-          ? anggota.nama
+        const rekening = row.original;
+        const fallback = rekening.anggotaNama
+          ? rekening.anggotaNama
               .split(" ")
               .map((n) => n[0])
               .join("")
@@ -183,8 +164,8 @@ export function RekeningSimpananTable({
           <div className="flex items-center gap-3">
             <Avatar className="h-9 w-9 border border-slate-200">
               <AvatarImage
-                src={anggota?.avatarUrl}
-                alt={anggota?.nama ?? "Anggota"}
+                src={rekening.anggotaPhoto ?? undefined}
+                alt={rekening.anggotaNama}
               />
               <AvatarFallback className="bg-orange-100 text-orange-600 font-medium">
                 {fallback}
@@ -192,10 +173,10 @@ export function RekeningSimpananTable({
             </Avatar>
             <div className="flex flex-col text-left">
               <span className="font-semibold text-slate-900 text-sm">
-                {anggota?.nama ?? "-"}
+                {rekening.anggotaNama}
               </span>
               <span className="text-xs text-muted-foreground">
-                {anggota?.email ?? "-"}
+                {rekening.anggotaEmail}
               </span>
             </div>
           </div>
@@ -204,85 +185,35 @@ export function RekeningSimpananTable({
     },
     {
       accessorKey: "produk",
-      header: () => (
-        <div className="font-semibold text-slate-900">Produk Simpanan</div>
-      ),
+      header: () => <div className="font-semibold text-slate-900">Produk</div>,
+      accessorFn: (row) => row.produkNama,
       cell: ({ row }) => (
         <div className="font-medium text-slate-700">
-          {produkById.get(row.original.produkId)?.nama ?? "-"}
+          {row.original.produkNama}
         </div>
       ),
     },
     {
       accessorKey: "nomorRekening",
       header: () => (
-        <div className="font-semibold text-slate-900">Nomor rekening</div>
+        <div className="text-center font-semibold text-slate-900">
+          No. Rekening
+        </div>
       ),
       cell: ({ row }) => (
-        <div className="font-medium text-slate-700">
+        <div className="text-center font-medium text-slate-700">
           {row.original.nomorRekening}
         </div>
       ),
     },
     {
-      accessorKey: "nominal",
+      accessorKey: "saldo",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">
-          Nominal/Jumlah (Rp)
-        </div>
+        <div className="text-center font-semibold text-slate-900">Saldo</div>
       ),
       cell: ({ row }) => (
-        <div className="flex justify-center">
-          <Badge
-            variant="green"
-            className="rounded-full h-8 px-3 font-bold cursor-default"
-          >
-            {formatRupiah(row.original.nominal)}
-          </Badge>
-        </div>
-      ),
-    },
-    {
-      accessorKey: "bungaTahunan",
-      header: () => (
-        <div className="text-center font-semibold text-slate-900">Bunga</div>
-      ),
-      cell: ({ row }) =>
-        row.original.bungaTahunan === null ? (
-          <div className="flex justify-center">
-            <Badge
-              variant="outline"
-              className="rounded-full h-8 w-8 p-0 text-slate-500"
-            >
-              -
-            </Badge>
-          </div>
-        ) : (
-          <div className="flex justify-center">
-            <Badge
-              variant="purple"
-              className="rounded-full h-8 px-3 font-bold cursor-default"
-            >
-              {row.original.bungaTahunan.toFixed(2)}%
-            </Badge>
-          </div>
-        ),
-    },
-    {
-      accessorKey: "tagih",
-      header: () => (
-        <div className="text-center font-semibold text-slate-900">Tagih</div>
-      ),
-      cell: () => (
-        <div className="flex justify-center">
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 border-indigo-300 text-indigo-600 hover:bg-indigo-50 hover:text-indigo-700"
-          >
-            <ReceiptText className="h-3.5 w-3.5" />
-            Tagih
-          </Button>
+        <div className="text-center font-medium text-slate-700">
+          {formatRupiah(row.original.saldo)}
         </div>
       ),
     },
@@ -305,29 +236,33 @@ export function RekeningSimpananTable({
             <Eye className="h-4 w-4" />
           </Button>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 text-amber-500 hover:text-amber-600 hover:bg-amber-50 cursor-pointer"
-            onClick={() => {
-              setEditing(row.original);
-              setEditOpen(true);
-            }}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-amber-500 hover:text-amber-600 hover:bg-amber-50 cursor-pointer"
+              onClick={() => {
+                setEditing(row.original);
+                setEditOpen(true);
+              }}
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+          ) : null}
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
-            onClick={() => {
-              setDeleting(row.original);
-              setDeleteOpen(true);
-            }}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canDelete ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+              onClick={() => {
+                setDeleting(row.original);
+                setDeleteOpen(true);
+              }}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          ) : null}
         </div>
       ),
     },
@@ -354,8 +289,7 @@ export function RekeningSimpananTable({
                 <TableRow key={headerGroup.id} className="hover:bg-transparent">
                   {headerGroup.headers.map((header, index) => {
                     let alignClass = "text-center";
-                    if (index === 1 || index === 2 || index === 3)
-                      alignClass = "text-left";
+                    if (index === 1 || index === 2) alignClass = "text-left";
 
                     return (
                       <TableHead
@@ -380,8 +314,7 @@ export function RekeningSimpananTable({
                   <TableRow key={row.id} className="hover:bg-slate-50">
                     {row.getVisibleCells().map((cell, index) => {
                       let alignClass = "text-center";
-                      if (index === 1 || index === 2 || index === 3)
-                        alignClass = "text-left";
+                      if (index === 1 || index === 2) alignClass = "text-left";
 
                       return (
                         <TableCell
@@ -423,9 +356,9 @@ export function RekeningSimpananTable({
       <RekeningSimpananAddDialog
         open={addOpen}
         onOpenChange={onAddOpenChange}
-        anggotaOptions={MOCK_ANGGOTA_OPTIONS}
-        produkOptions={MOCK_PRODUK_SIMPANAN_OPTIONS}
         onAdd={onAdd}
+        anggotaOptions={anggotaOptions}
+        produkOptions={produkOptions}
       />
 
       <RekeningSimpananEditDialog
@@ -433,8 +366,6 @@ export function RekeningSimpananTable({
         onOpenChange={setEditOpen}
         rekening={editing}
         onEdit={onEdit}
-        anggotaOptions={MOCK_ANGGOTA_OPTIONS}
-        produkOptions={MOCK_PRODUK_SIMPANAN_OPTIONS}
       />
 
       <RekeningSimpananDeleteDialog
@@ -442,7 +373,6 @@ export function RekeningSimpananTable({
         onOpenChange={setDeleteOpen}
         rekening={deleting}
         onConfirm={handleDeleteConfirm}
-        isDeleting={isDeletingLocal}
       />
 
       <RekeningSimpananTransactionsDialog

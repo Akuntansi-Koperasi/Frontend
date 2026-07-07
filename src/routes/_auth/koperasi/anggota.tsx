@@ -116,25 +116,14 @@ function RouteComponent() {
     };
   };
 
-  const total = anggotaQuery.data ? anggotaQuery.data.total : 0;
+  const total = anggotaQuery.data?.total ?? 0;
   const pageCount = anggotaQuery.data
     ? Math.max(
         1,
         Math.ceil(anggotaQuery.data.total / anggotaQuery.data.per_page),
       )
     : 1;
-  const safePage = Math.min(Math.max(page, 1), pageCount);
-  const pageIndex = safePage - 1;
-
-  React.useEffect(() => {
-    if (safePage !== page) {
-      navigate({
-        to: "/koperasi/anggota",
-        search: (prev: any) => ({ ...prev, page: safePage }),
-        replace: true,
-      });
-    }
-  }, [navigate, page, safePage]);
+  const pageIndex = Math.max(page - 1, 0);
 
   const handleAdd = async (payload: any) => {
     try {

@@ -96,7 +96,12 @@ export const getCoaList = createServerFn({ method: "GET" })
 export const createCoa = createServerFn({ method: "POST" })
   .validator(
     (data: {
-      payload: { kategori_coa_id: number; nama: string; kode?: string; keterangan?: string };
+      payload: {
+        kategori_coa_id: number;
+        nama: string;
+        kode?: string;
+        keterangan?: string;
+      };
     }) => data,
   )
   .handler(async ({ data }) => {
@@ -117,7 +122,12 @@ export const updateCoa = createServerFn({ method: "POST" })
   .validator(
     (data: {
       id: number;
-      payload: { kategori_coa_id: number; nama: string; kode?: string; keterangan?: string };
+      payload: {
+        kategori_coa_id: number;
+        nama: string;
+        kode?: string;
+        keterangan?: string;
+      };
     }) => data,
   )
   .handler(async ({ data }) => {
@@ -147,8 +157,8 @@ export const deleteCoa = createServerFn({ method: "POST" })
     }
   });
 
-export const getKategoriCoaDropdown = createServerFn({ method: "GET" })
-  .handler(async () => {
+export const getKategoriCoaDropdown = createServerFn({ method: "GET" }).handler(
+  async () => {
     try {
       const response = await api.get<{
         status: string;
@@ -163,4 +173,5 @@ export const getKategoriCoaDropdown = createServerFn({ method: "GET" })
     } catch (err) {
       handleApiError(err);
     }
-  });
+  },
+);

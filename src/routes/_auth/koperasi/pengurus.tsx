@@ -94,9 +94,7 @@ function RouteComponent() {
   });
 
   const invalidatePengurusQueries = React.useCallback(async () => {
-    await Promise.all([
-      queryClient.invalidateQueries(),
-    ]);
+    await Promise.all([queryClient.invalidateQueries()]);
   }, [queryClient]);
 
   const createMutation = useMutation({
@@ -149,29 +147,13 @@ function RouteComponent() {
 
   const total = pengurusQuery.data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / perPage));
-  const safePage = Math.min(Math.max(page, 1), pageCount);
 
   const pagination = {
-    pageIndex: safePage - 1,
+    pageIndex: Math.max(page - 1, 0),
     pageSize: perPage,
-    pageCount: pengurusQuery.data
-      ? Math.max(
-          1,
-          Math.ceil(pengurusQuery.data.total / pengurusQuery.data.per_page),
-        )
-      : 1,
+    pageCount,
     total,
   };
-
-  React.useEffect(() => {
-    if (safePage !== page) {
-      navigate({
-        to: "/koperasi/pengurus",
-        search: (prev: any) => ({ ...prev, page: safePage }),
-        replace: true,
-      });
-    }
-  }, [navigate, page, safePage]);
 
   const handleAdd = async (payload: PengurusUpsertPayload) => {
     try {

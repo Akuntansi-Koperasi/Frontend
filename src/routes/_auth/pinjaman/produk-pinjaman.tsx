@@ -81,8 +81,7 @@ function RouteComponent() {
   const createMutation = useMutation({
     mutationFn: ({ payload }: { payload: Omit<ProdukPinjamanRecord, "id"> }) =>
       createProdukPinjamanFn({ data: { payload } }),
-    onSuccess: () =>
-      queryClient.invalidateQueries(),
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 
   const updateMutation = useMutation({
@@ -93,15 +92,13 @@ function RouteComponent() {
       id: number;
       payload: Omit<ProdukPinjamanRecord, "id">;
     }) => updateProdukPinjamanFn({ data: { id, payload } }),
-    onSuccess: () =>
-      queryClient.invalidateQueries(),
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 
   const deleteMutation = useMutation({
     mutationFn: ({ id }: { id: number }) =>
       deleteProdukPinjamanFn({ data: { id } }),
-    onSuccess: () =>
-      queryClient.invalidateQueries(),
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 
   const normalizeApiErrors = (
@@ -117,25 +114,14 @@ function RouteComponent() {
     };
   };
 
-  const safePage = Math.max(1, page);
-  const pageIndex = safePage - 1;
+  const pageIndex = Math.max(page - 1, 0);
 
   const pagination = {
     pageIndex,
     pageSize: perPage,
     pageCount: data ? Math.max(1, Math.ceil(data.total / data.per_page)) : 1,
-    total: data ? data.total : 0,
+    total: data?.total ?? 0,
   };
-
-  React.useEffect(() => {
-    if (page < 1) {
-      navigate({
-        to: "/pinjaman/produk-pinjaman",
-        search: (prev: any) => ({ ...prev, page: 1 }),
-        replace: true,
-      });
-    }
-  }, [navigate, page]);
 
   const handleAdd = async (payload: Omit<ProdukPinjamanRecord, "id">) => {
     try {

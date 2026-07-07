@@ -103,25 +103,14 @@ function RouteComponent() {
     };
   };
 
-  const safePage = Math.max(1, page);
-  const pageIndex = safePage - 1;
+  const pageIndex = Math.max(page - 1, 0);
 
   const pagination = {
     pageIndex,
     pageSize: perPage,
     pageCount: data ? Math.max(1, Math.ceil(data.total / data.per_page)) : 1,
-    total: data ? data.total : 0,
+    total: data?.total ?? 0,
   };
-
-  React.useEffect(() => {
-    if (page < 1) {
-      navigate({
-        to: "/koperasi/jabatan",
-        search: (prev: any) => ({ ...prev, page: 1 }),
-        replace: true,
-      });
-    }
-  }, [navigate, page]);
 
   const handleAdd = async (payload: {
     nama: string;

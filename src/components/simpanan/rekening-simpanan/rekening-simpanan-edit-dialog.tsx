@@ -1,12 +1,6 @@
 import * as React from "react";
-import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
 
-import type {
-  AnggotaOption,
-  ProdukSimpananOption,
-  RekeningSimpananRecord,
-} from "./types";
+import type { RekeningSimpananRecord } from "./types";
 
 import {
   Dialog,
@@ -26,10 +20,12 @@ interface RekeningSimpananEditDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   rekening?: RekeningSimpananRecord;
-  onEdit: (payload: RekeningSimpananRecord) => void;
-  isEditing?: boolean;
-  anggotaOptions: Array<AnggotaOption>;
-  produkOptions: Array<ProdukSimpananOption>;
+  onEdit: (payload: {
+    id: number;
+    anggota_id: number;
+    produk_simpanan_id: number;
+    suku_bunga_tahunan?: number;
+  }) => Promise<boolean>;
 }
 
 export function RekeningSimpananEditDialog({
@@ -37,28 +33,18 @@ export function RekeningSimpananEditDialog({
   onOpenChange,
   rekening,
   onEdit,
-  isEditing = false,
-  anggotaOptions,
-  produkOptions,
 }: RekeningSimpananEditDialogProps) {
-  const [nominal, setNominal] = React.useState("");
   const [bungaTahunan, setBungaTahunan] = React.useState("");
 
-  const isFormValid = React.useMemo(
-    () =>
-      nominal.trim() !== "" && bungaTahunan.trim() !== "" && Boolean(rekening),
-    [bungaTahunan, nominal, rekening],
-  );
+  const isFormValid = React.useMemo(() => Boolean(rekening), [rekening]);
 
   React.useEffect(() => {
     if (rekening && open) {
-      setNominal(rekening.nominal.toString());
       setBungaTahunan(rekening.bungaTahunan?.toString() ?? "");
     }
   }, [rekening, open]);
 
   const resetForm = React.useCallback(() => {
-    setNominal("");
     setBungaTahunan("");
   }, []);
 
@@ -72,23 +58,19 @@ export function RekeningSimpananEditDialog({
 
     if (!rekening) return;
 
-    if (!isFormValid) {
-      toast.error("Semua field wajib harus diisi");
-      return;
-    }
-
     try {
-      await Promise.resolve();
-      onEdit({
-        ...rekening,
-        nominal: parseInt(nominal, 10),
-        bungaTahunan: parseFloat(bungaTahunan),
+      const success = await onEdit({
+        id: rekening.id,
+        anggota_id: rekening.anggotaId,
+        produk_simpanan_id: rekening.produkId,
+        suku_bunga_tahunan: bungaTahunan ? Number(bungaTahunan) : undefined,
       });
-      toast.success("Rekening simpanan berhasil diperbarui");
-      onOpenChange(false);
-      resetForm();
+      if (success) {
+        onOpenChange(false);
+        resetForm();
+      }
     } catch {
-      toast.error("Gagal memperbarui rekening simpanan");
+      // error handled by parent
     }
   };
 
@@ -110,16 +92,10 @@ export function RekeningSimpananEditDialog({
               <Label className="text-slate-600 font-medium">Anggota</Label>
               <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
                 <p className="font-medium text-slate-900">
-                  {rekening
-                    ? (anggotaOptions.find((a) => a.id === rekening.anggotaId)
-                        ?.nama ?? "-")
-                    : "-"}
+                  {rekening?.anggotaNama ?? "-"}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {rekening
-                    ? (anggotaOptions.find((a) => a.id === rekening.anggotaId)
-                        ?.email ?? "")
-                    : ""}
+                  {rekening?.anggotaEmail ?? ""}
                 </p>
               </div>
             </div>
@@ -131,10 +107,7 @@ export function RekeningSimpananEditDialog({
                 </Label>
                 <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3 h-full">
                   <p className="font-medium text-slate-900">
-                    {rekening
-                      ? (produkOptions.find((p) => p.id === rekening.produkId)
-                          ?.nama ?? "-")
-                      : "-"}
+                    {rekening?.produkNama ?? "-"}
                   </p>
                 </div>
               </div>
@@ -153,26 +126,10 @@ export function RekeningSimpananEditDialog({
 
             <div className="grid gap-2">
               <Label
-                htmlFor="nominal-edit"
-                className="text-slate-600 font-medium"
-              >
-                Nominal/Jumlah (Rp)
-              </Label>
-              <Input
-                id="nominal-edit"
-                type="number"
-                value={nominal}
-                onChange={(e) => setNominal(e.target.value)}
-                className="h-auto min-h-12 w-full px-4 py-3"
-              />
-            </div>
-
-            <div className="grid gap-2">
-              <Label
                 htmlFor="bunga-edit"
                 className="text-slate-600 font-medium"
               >
-                Suku Bunga Tahunan (%) *
+                Suku Bunga Tahunan (%)
               </Label>
               <Input
                 id="bunga-edit"
@@ -191,16 +148,14 @@ export function RekeningSimpananEditDialog({
               variant="destructive"
               className="md:w-[50%] w-full h-12"
               onClick={() => handleOpenChange(false)}
-              disabled={isEditing}
             >
               Batal
             </Button>
             <Button
               type="submit"
               className="md:w-[50%] w-full bg-slate-900 text-white hover:bg-slate-800 h-12"
-              disabled={isEditing || !isFormValid}
+              disabled={!isFormValid}
             >
-              {isEditing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Simpan
             </Button>
           </DialogFooter>

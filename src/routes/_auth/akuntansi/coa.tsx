@@ -84,12 +84,9 @@ function RouteComponent() {
     onSuccess: () => queryClient.invalidateQueries(),
   });
 
-  const total = coaQuery.data ? coaQuery.data.total : 0;
-  const pageCount = coaQuery.data
-    ? Math.max(1, coaQuery.data.last_page)
-    : 1;
-  const safePage = Math.min(Math.max(page, 1), pageCount);
-  const pageIndex = safePage - 1;
+  const total = coaQuery.data?.total ?? 0;
+  const pageCount = coaQuery.data?.last_page ?? 1;
+  const pageIndex = Math.max(page - 1, 0);
 
   const pagination = {
     pageIndex,
@@ -99,16 +96,6 @@ function RouteComponent() {
   };
 
   const [addOpen, setAddOpen] = React.useState(false);
-
-  React.useEffect(() => {
-    if (safePage !== page) {
-      navigate({
-        to: "/akuntansi/coa",
-        search: (prev: any) => ({ ...prev, page: safePage }),
-        replace: true,
-      });
-    }
-  }, [navigate, page, safePage]);
 
   const handleSearchChange = (value: string) => {
     navigate({

@@ -1,12 +1,5 @@
 import * as React from "react";
 import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
-
-import type {
-  AnggotaOption,
-  ProdukSimpananOption,
-  RekeningSimpananRecord,
-} from "./types";
 
 import {
   Dialog,
@@ -32,13 +25,13 @@ import {
 interface RekeningSimpananAddDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  anggotaOptions: Array<AnggotaOption>;
-  produkOptions: Array<ProdukSimpananOption>;
-  onAdd: (
-    payload: Omit<RekeningSimpananRecord, "id" | "statusTagih"> & {
-      statusTagih?: RekeningSimpananRecord["statusTagih"];
-    },
-  ) => void;
+  anggotaOptions?: Array<{ id: number; nama: string }>;
+  produkOptions?: Array<{ id: number; nama: string }>;
+  onAdd: (payload: {
+    anggota_id: number;
+    produk_simpanan_id: number;
+    suku_bunga_tahunan?: number;
+  }) => Promise<boolean>;
 }
 
 export function RekeningSimpananAddDialog({
@@ -50,23 +43,17 @@ export function RekeningSimpananAddDialog({
 }: RekeningSimpananAddDialogProps) {
   const [anggotaId, setAnggotaId] = React.useState<string>("");
   const [produkId, setProdukId] = React.useState<string>("");
-  const [nominal, setNominal] = React.useState("");
   const [bungaTahunan, setBungaTahunan] = React.useState("");
   const [isLoading, setIsLoading] = React.useState(false);
 
   const isFormValid = React.useMemo(
-    () =>
-      anggotaId !== "" &&
-      produkId !== "" &&
-      nominal.trim() !== "" &&
-      bungaTahunan.trim() !== "",
-    [anggotaId, bungaTahunan, nominal, produkId],
+    () => anggotaId !== "" && produkId !== "",
+    [anggotaId, produkId],
   );
 
   const resetForm = React.useCallback(() => {
     setAnggotaId("");
     setProdukId("");
-    setNominal("");
     setBungaTahunan("");
   }, []);
 
@@ -79,27 +66,20 @@ export function RekeningSimpananAddDialog({
     e.preventDefault();
 
     if (!isFormValid) {
-      toast.error("Semua field wajib harus diisi");
       return;
     }
 
-    const nowIdPart = String(Date.now()).slice(-3);
-    const rekeningNumber = `006 - 1056 - ${nowIdPart}`;
-
     setIsLoading(true);
     try {
-      await Promise.resolve();
-      onAdd({
-        anggotaId: Number(anggotaId),
-        produkId: Number(produkId),
-        nomorRekening: rekeningNumber,
-        nominal: parseInt(nominal, 10),
-        bungaTahunan: parseFloat(bungaTahunan),
-        statusTagih: "Tagih",
+      const success = await onAdd({
+        anggota_id: Number(anggotaId),
+        produk_simpanan_id: Number(produkId),
+        suku_bunga_tahunan: bungaTahunan ? Number(bungaTahunan) : undefined,
       });
-      toast.success("Rekening simpanan berhasil ditambahkan");
-      onOpenChange(false);
-      resetForm();
+      if (success) {
+        onOpenChange(false);
+        resetForm();
+      }
     } finally {
       setIsLoading(false);
     }
@@ -131,7 +111,7 @@ export function RekeningSimpananAddDialog({
                   <SelectValue placeholder="Pilih anggota" />
                 </SelectTrigger>
                 <SelectContent>
-                  {anggotaOptions.map((anggota) => (
+                  {anggotaOptions?.map((anggota) => (
                     <SelectItem key={anggota.id} value={String(anggota.id)}>
                       {anggota.nama}
                     </SelectItem>
@@ -152,7 +132,7 @@ export function RekeningSimpananAddDialog({
                   <SelectValue placeholder="Pilih Produk Simpanan" />
                 </SelectTrigger>
                 <SelectContent>
-                  {produkOptions.map((produk) => (
+                  {produkOptions?.map((produk) => (
                     <SelectItem key={produk.id} value={String(produk.id)}>
                       {produk.nama}
                     </SelectItem>
@@ -162,22 +142,8 @@ export function RekeningSimpananAddDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="nominal" className="text-slate-600 font-medium">
-                Nominal/Jumlah (Rp)
-              </Label>
-              <Input
-                id="nominal"
-                type="number"
-                placeholder="Masukkan Nominal"
-                value={nominal}
-                onChange={(e) => setNominal(e.target.value)}
-                className="h-auto min-h-12 w-full px-4 py-3"
-              />
-            </div>
-
-            <div className="grid gap-2">
               <Label htmlFor="bunga" className="text-slate-600 font-medium">
-                Suku Bunga Tahunan (%) *
+                Suku Bunga Tahunan (%)
               </Label>
               <Input
                 id="bunga"

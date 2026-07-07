@@ -43,6 +43,7 @@ export const navItems = [
       {
         title: "Rekening Simpanan",
         url: "/simpanan/rekening-simpanan",
+        permission_class: "rekeningsimpanan",
       },
       {
         title: "Tagihan",
