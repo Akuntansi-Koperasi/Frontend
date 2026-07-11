@@ -277,7 +277,9 @@ export function ProdukPinjamanTable({
                     className="h-24 text-center"
                   >
                     <div className="flex items-center justify-center">
-                      <div className="animate-pulse text-slate-500">Memuat...</div>
+                      <div className="animate-pulse text-slate-500">
+                        Memuat...
+                      </div>
                     </div>
                   </TableCell>
                 </TableRow>

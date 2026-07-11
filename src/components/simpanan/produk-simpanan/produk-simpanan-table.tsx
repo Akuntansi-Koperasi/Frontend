@@ -234,7 +234,10 @@ export function ProdukSimpananTable({
             <Table>
               <TableHeader className="bg-slate-50/50">
                 {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                  <TableRow
+                    key={headerGroup.id}
+                    className="hover:bg-transparent"
+                  >
                     {headerGroup.headers.map((header, index) => {
                       let alignClass = "text-center";
                       if (index === 1 || index === 5) alignClass = "text-left";
@@ -255,41 +258,42 @@ export function ProdukSimpananTable({
                     })}
                   </TableRow>
                 ))}
-            </TableHeader>
-            <TableBody>
-              {table.getRowModel().rows.length ? (
-                table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id} className="hover:bg-slate-50">
-                    {row.getVisibleCells().map((cell, index) => {
-                      let alignClass = "text-center";
-                      if (index === 1 || index === 5) alignClass = "text-left";
+              </TableHeader>
+              <TableBody>
+                {table.getRowModel().rows.length ? (
+                  table.getRowModel().rows.map((row) => (
+                    <TableRow key={row.id} className="hover:bg-slate-50">
+                      {row.getVisibleCells().map((cell, index) => {
+                        let alignClass = "text-center";
+                        if (index === 1 || index === 5)
+                          alignClass = "text-left";
 
-                      return (
-                        <TableCell
-                          key={cell.id}
-                          className={`py-3 ${alignClass}`}
-                        >
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                        </TableCell>
-                      );
-                    })}
+                        return (
+                          <TableCell
+                            key={cell.id}
+                            className={`py-3 ${alignClass}`}
+                          >
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext(),
+                            )}
+                          </TableCell>
+                        );
+                      })}
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell
+                      colSpan={columns.length}
+                      className="h-24 text-center"
+                    >
+                      Tidak ada data
+                    </TableCell>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="h-24 text-center"
-                  >
-                    Tidak ada data
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                )}
+              </TableBody>
+            </Table>
           )}
 
           {!isInitialLoading && (

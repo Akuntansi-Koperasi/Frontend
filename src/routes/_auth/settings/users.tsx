@@ -129,8 +129,6 @@ function RouteComponent() {
     };
   };
 
-  
-
   const handleSearchChange = (value: string) => {
     navigate({
       to: "/settings/users",
