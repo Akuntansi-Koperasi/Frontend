@@ -58,7 +58,7 @@ export const getRoleList = createServerFn({ method: "GET" })
   .validator((data: { params?: RoleParams }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.get<ApiListResponse<RoleOption>>("/role", {
+      const response = await api.get<ApiListResponse<RoleOption>>("/roles", {
         params: cleanParams(data.params ?? {}),
       });
 
@@ -87,7 +87,7 @@ export const createRole = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     try {
       const response = await api.post<ApiRecordResponse<RoleOption>>(
-        "/role",
+        "/roles",
         data.payload,
       );
       return mapRole(response.data.data);
@@ -101,7 +101,7 @@ export const updateRole = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     try {
       const response = await api.put<ApiRecordResponse<RoleOption>>(
-        `/role/${data.id}`,
+        `/roles/${data.id}`,
         data.payload,
       );
       return mapRole(response.data.data);
@@ -115,7 +115,7 @@ export const deleteRole = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     try {
       const response = await api.delete<{ status: string; message: string }>(
-        `/role/${data.id}`,
+        `/roles/${data.id}`,
       );
       return response.data;
     } catch (err) {
@@ -128,7 +128,7 @@ export const getRoleDropdown = createServerFn({ method: "GET" }).handler(
     try {
       const response =
         await api.get<ApiListResponse<{ id: number; name: string }>>(
-          "/role/dropdown",
+          "/roles/dropdown",
         );
 
       return response.data.data.map((role) => ({

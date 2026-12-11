@@ -2,96 +2,128 @@ import { createServerFn } from "@tanstack/react-start";
 import { api } from "./api";
 import { handleApiError } from "./errorService";
 
+export type KategoriCoaOption = {
+  id: number;
+  nama: string;
+  posisi: string;
+};
+
+export type CoaRecord = {
+  id: number;
+  koperasi_id: number;
+  kategori_coa_id: number;
+  namaAkun: string;
+  kode: string;
+  keterangan: string;
+  kategori: string;
+  posisi?: string;
+};
+
 export type CoaParams = {
   page?: number;
   per_page?: number;
   search?: string;
 };
 
-export type CoaBackendRecord = {
-  id: number;
-  koperasi_id: string;
-  kategori_coa_id: string;
-  nama: string;
-  kode: string;
-  keterangan: string | null;
-  kategori: {
-    id: number;
-    nama: string;
-    posisi: string;
-  } | null;
-};
-
-export type CoaRecord = {
-  id: number;
-  kode: string;
-  namaAkun: string;
-  kategori: string;
-  keterangan: string;
-  kategori_coa_id: number;
-};
-
-const mapCoa = (b: CoaBackendRecord): CoaRecord => ({
-  id: b.id,
-  kode: b.kode,
-  namaAkun: b.nama,
-  kategori: b.kategori?.nama ?? "",
-  keterangan: b.keterangan ?? "",
-  kategori_coa_id: Number(b.kategori_coa_id),
-});
-
-export type CoaListResult = {
+export type CoaListResponse = {
+  data: Array<CoaRecord>;
   current_page: number;
   last_page: number;
   per_page: number;
   total: number;
-  data: Array<CoaRecord>;
 };
 
+type BackendCoa = {
+  id: number;
+  cooperative_id: number;
+  coa_category_id: number;
+  name: string;
+  code: string;
+  description: string | null;
+  category?: {
+    id: number;
+    name: string;
+    position: string;
+  };
+};
+
+type CoaListApiResponse = {
+  status: string;
+  message: string;
+  data: Array<BackendCoa>;
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+};
+
+type CoaMutationResponse = {
+  status: string;
+  message: string;
+  data: BackendCoa;
+};
+
+type KategoriCoaDropdownApiResponse = {
+  status: string;
+  message: string;
+  data: Array<{
+    id: number;
+    name: string;
+    position: string;
+  }>;
+};
+
+function mapCoa(row: BackendCoa): CoaRecord {
+  return {
+    id: row.id,
+    koperasi_id: row.cooperative_id,
+    kategori_coa_id: row.coa_category_id,
+    namaAkun: row.name,
+    kode: row.code,
+    keterangan: row.description ?? "",
+    kategori: row.category?.name ?? "",
+    posisi: row.category?.position,
+  };
+}
+
 export const getCoaList = createServerFn({ method: "GET" })
-  .validator((data: { params?: CoaParams }) => data)
+  .validator((data?: { params?: CoaParams }) => data)
   .handler(async ({ data }) => {
     try {
-      const cleanParams: Record<string, unknown> = {};
-      const params = data.params ?? {};
-      if (params.page != null) cleanParams.page = params.page;
-      if (params.per_page != null) cleanParams.per_page = params.per_page;
-      if (params.search != null && params.search !== "")
-        cleanParams.search = params.search;
-
-      const response = await api.get<{
-        status: string;
-        message: string;
-        data: Array<CoaBackendRecord>;
-        meta?: {
-          current_page: number;
-          last_page: number;
-          per_page: number;
-          total: number;
-        };
-      }>("/coa", {
-        params: cleanParams,
+      const response = await api.get<CoaListApiResponse>("/chart-of-accounts", {
+        params: data?.params,
       });
 
-      const payload = response.data;
-      const meta = payload.meta ?? {
-        current_page: 1,
-        last_page: 1,
-        per_page: 10,
-        total: payload.data.length,
-      };
-
       return {
-        current_page: meta.current_page,
-        last_page: meta.last_page,
-        per_page: meta.per_page,
-        total: meta.total,
-        data: payload.data.map(mapCoa),
-      };
-    } catch (err) {
-      handleApiError(err);
+        data: response.data.data.map(mapCoa),
+        current_page: response.data.meta.current_page,
+        last_page: response.data.meta.last_page,
+        per_page: response.data.meta.per_page,
+        total: response.data.meta.total,
+      } satisfies CoaListResponse;
+    } catch (error) {
+      handleApiError(error);
     }
   });
+
+export const getKategoriCoaDropdown = createServerFn({ method: "GET" }).handler(
+  async () => {
+    try {
+      const response = await api.get<KategoriCoaDropdownApiResponse>(
+        "/default-coa-categories/dropdown",
+      );
+      return response.data.data.map((row): KategoriCoaOption => ({
+        id: row.id,
+        nama: row.name,
+        posisi: row.position,
+      }));
+    } catch (error) {
+      handleApiError(error);
+    }
+  },
+);
 
 export const createCoa = createServerFn({ method: "POST" })
   .validator(
@@ -99,22 +131,25 @@ export const createCoa = createServerFn({ method: "POST" })
       payload: {
         kategori_coa_id: number;
         nama: string;
-        kode?: string;
-        keterangan?: string;
+        kode: string;
+        deskripsi?: string | null;
       };
     }) => data,
   )
   .handler(async ({ data }) => {
     try {
-      const response = await api.post<{
-        status: string;
-        message: string;
-        data: CoaBackendRecord;
-      }>("/coa", data.payload);
-
+      const response = await api.post<CoaMutationResponse>(
+        "/chart-of-accounts",
+        {
+          coa_category_id: data.payload.kategori_coa_id,
+          name: data.payload.nama,
+          code: data.payload.kode,
+          description: data.payload.deskripsi ?? null,
+        },
+      );
       return mapCoa(response.data.data);
-    } catch (err) {
-      handleApiError(err);
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
@@ -125,22 +160,25 @@ export const updateCoa = createServerFn({ method: "POST" })
       payload: {
         kategori_coa_id: number;
         nama: string;
-        kode?: string;
-        keterangan?: string;
+        kode: string;
+        deskripsi?: string | null;
       };
     }) => data,
   )
   .handler(async ({ data }) => {
     try {
-      const response = await api.put<{
-        status: string;
-        message: string;
-        data: CoaBackendRecord;
-      }>(`/coa/${data.id}`, data.payload);
-
+      const response = await api.put<CoaMutationResponse>(
+        `/chart-of-accounts/${data.id}`,
+        {
+          coa_category_id: data.payload.kategori_coa_id,
+          name: data.payload.nama,
+          code: data.payload.kode,
+          description: data.payload.deskripsi ?? null,
+        },
+      );
       return mapCoa(response.data.data);
-    } catch (err) {
-      handleApiError(err);
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
@@ -148,30 +186,9 @@ export const deleteCoa = createServerFn({ method: "POST" })
   .validator((data: { id: number }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.delete<{ status: string; message: string }>(
-        `/coa/${data.id}`,
-      );
+      const response = await api.delete(`/chart-of-accounts/${data.id}`);
       return response.data;
-    } catch (err) {
-      handleApiError(err);
+    } catch (error) {
+      handleApiError(error);
     }
   });
-
-export const getKategoriCoaDropdown = createServerFn({ method: "GET" }).handler(
-  async () => {
-    try {
-      const response = await api.get<{
-        status: string;
-        message: string;
-        data: Array<{ id: number; nama: string }>;
-      }>("/kategori-coa-default/dropdown");
-
-      return response.data.data.map((k) => ({
-        id: k.id,
-        nama: k.nama,
-      }));
-    } catch (err) {
-      handleApiError(err);
-    }
-  },
-);

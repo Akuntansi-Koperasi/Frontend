@@ -38,12 +38,12 @@ export const navItems = [
       {
         title: "Produk Simpanan",
         url: "/simpanan/produk-simpanan",
-        permission_class: "produksimpanan",
+        permission_class: "savings_products",
       },
       {
         title: "Rekening Simpanan",
         url: "/simpanan/rekening-simpanan",
-        permission_class: "rekeningsimpanan",
+        permission_class: "savings_accounts",
       },
       {
         title: "Tagihan",
@@ -58,7 +58,7 @@ export const navItems = [
       {
         title: "Produk Pinjaman",
         url: "/pinjaman/produk-pinjaman",
-        permission_class: "produkpinjaman",
+        permission_class: "loan_products",
       },
       {
         title: "Pengajuan Pinjaman",
@@ -99,6 +99,7 @@ export const navItems = [
       {
         title: "COA",
         url: "/akuntansi/coa",
+        permission_class: "chart_of_accounts",
       },
     ],
   },
@@ -114,17 +115,17 @@ export const navItems = [
       {
         title: "Anggota",
         url: "/koperasi/anggota",
-        permission_class: "anggota",
+        permission_class: "members",
       },
       {
         title: "Pengurus Koperasi",
         url: "/koperasi/pengurus",
-        permission_class: "pengurus",
+        permission_class: "officers",
       },
       {
         title: "Pengaturan Jabatan",
         url: "/koperasi/jabatan",
-        permission_class: "jabatan",
+        permission_class: "positions",
       },
     ],
   },
@@ -135,11 +136,12 @@ export const navItems = [
       {
         title: "Pengguna",
         url: "/settings/users",
-        permission_class: "pengguna",
+        permission_class: "users",
       },
       {
         title: "Peran",
         url: "/settings/roles",
+        permission_class: "roles",
       },
       {
         title: "Migrasi",

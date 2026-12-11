@@ -38,7 +38,7 @@ function RouteComponent() {
   const [roleName, setRoleName] = useState<string | null>(null);
 
   const { canManage, canDelete } = useMemo(
-    () => getPermissionAccess("peran"),
+    () => getPermissionAccess("roles"),
     [],
   );
 
@@ -104,7 +104,7 @@ function RouteComponent() {
     const perms = rolePermissionsQuery.data?.permissions ?? [];
     if (perms.length > 0 || masterMenus.length > 0) {
       const nextLevels: Record<string, PermissionLevel> = Object.fromEntries(
-        masterMenus.map((m) => [m.key, "tanpa_akses"] as const),
+        masterMenus.map((m) => [m.key, "no_access"] as const),
       );
       perms.forEach((p) => {
         if (
@@ -217,7 +217,7 @@ function RouteComponent() {
   const handleSave = async (): Promise<boolean> => {
     if (!canManage) return false;
     const payload = Object.entries(levels)
-      .filter(([, level]) => level !== "tanpa_akses")
+      .filter(([, level]) => level !== "no_access")
       .map(([cls, level]) => ({ class: cls, level }));
     try {
       await updateMutation.mutateAsync({ roleId, permissions: payload });

@@ -1,18 +1,19 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
   getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 import { ArrowUpDown, Pencil, Power, Trash2 } from "lucide-react";
 
 import { PengurusAddDialog } from "./pengurus-add-dialog";
 import { PengurusEditDialog } from "./pengurus-edit-dialog";
 import { PengurusDeleteDialog } from "./pengurus-delete-dialog";
 import { PengurusAkhiriDialog } from "./pengurus-akhiri-dialog";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
 
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import type {
   AnggotaOption,
   JabatanOption,
@@ -100,8 +101,8 @@ export function PengurusTable({
         const index =
           row.index +
           1 +
-          table.getState().pagination.pageIndex *
-            table.getState().pagination.pageSize;
+          (table as any).getState().pagination.pageIndex *
+            (table as any).getState().pagination.pageSize;
         return (
           <span className="text-muted-foreground font-medium">{index}.</span>
         );

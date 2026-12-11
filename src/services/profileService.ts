@@ -1,8 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
-import { serialize } from "cookie";
+import { setCookie } from "@tanstack/react-start/server";
 import { api } from "./api";
 import { handleApiError } from "./errorService";
-import type { Koperasi, User } from "./authService";
+import { mapBackendCooperatives, mapBackendUser } from "./authService";
+import type {
+  BackendCooperativeItem,
+  BackendUser,
+  Koperasi,
+  User,
+} from "./authService";
 import { env } from "@/env";
 
 export type ProfileData = {
@@ -10,30 +16,24 @@ export type ProfileData = {
   koperasi: Array<Koperasi>;
 };
 
-export type UpdateProfilePayload = {
-  name: string;
-  email: string;
-};
-
-export type UpdatePasswordPayload = {
-  current_password?: string;
-  password: string;
-  password_confirmation: string;
-};
-
-export type SerializedFile = {
-  name: string;
-  type: string;
-  base64: string;
+export type BackendProfileResponse = {
+  status: string;
+  message: string;
+  data: {
+    user: BackendUser;
+    cooperatives: Array<BackendCooperativeItem>;
+  };
 };
 
 export const getProfile = createServerFn({ method: "GET" }).handler(
-  async () => {
+  async (): Promise<ProfileData> => {
     try {
-      const response = await api.get<{ status: string; data: ProfileData }>(
-        "/profile/me",
-      );
-      return response.data.data;
+      const response = await api.get<BackendProfileResponse>("/profile/me");
+      const raw = response.data.data;
+      return {
+        user: mapBackendUser(raw.user),
+        koperasi: mapBackendCooperatives(raw.cooperatives),
+      };
     } catch (error) {
       handleApiError(error);
     }
@@ -42,51 +42,34 @@ export const getProfile = createServerFn({ method: "GET" }).handler(
 
 export const switchKoperasi = createServerFn({ method: "POST" })
   .validator((data: { koperasi: Koperasi }) => data)
-  .handler(({ data }): Response => {
-    const koperasiActiveCookie = serialize(
-      "koperasiActive",
-      JSON.stringify(data.koperasi),
-      {
-        httpOnly: false,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 5, // 5 days
-      },
-    );
+  .handler(({ data }) => {
+    const { koperasi } = data;
+    const isProd = env.VITE_ENV === "production";
+    const maxAge = 60 * 60 * 24 * 7;
 
-    const anggotaCookie = serialize(
-      "anggota",
-      JSON.stringify(data.koperasi.anggota),
-      {
-        httpOnly: false,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 5, // 5 days
-      },
-    );
-
-    const permissionsCookie = serialize(
-      "permissions",
-      JSON.stringify(data.koperasi.permissions),
-      {
-        httpOnly: false,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 5, // 5 days
-      },
-    );
-
-    return new Response(JSON.stringify({ success: true }), {
-      headers: {
-        "Set-Cookie": [
-          koperasiActiveCookie,
-          anggotaCookie,
-          permissionsCookie,
-        ].join(", "),
-        "Content-Type": "application/json",
-      },
+    setCookie("koperasiActive", JSON.stringify(koperasi), {
+      httpOnly: false,
+      secure: isProd,
+      sameSite: "strict",
+      path: "/",
+      maxAge,
     });
+
+    setCookie("anggota", JSON.stringify(koperasi.anggota), {
+      httpOnly: false,
+      secure: isProd,
+      sameSite: "strict",
+      path: "/",
+      maxAge,
+    });
+
+    setCookie("permissions", JSON.stringify(koperasi.permissions), {
+      httpOnly: false,
+      secure: isProd,
+      sameSite: "strict",
+      path: "/",
+      maxAge,
+    });
+
+    return koperasi;
   });

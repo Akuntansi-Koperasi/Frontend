@@ -1,16 +1,18 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 import { Pencil, Power, Trash2, UserMinus } from "lucide-react";
 
 import { AnggotaActivateAccessDialog } from "./anggota-activate-access-dialog";
 import { AnggotaDeleteDialog } from "./anggota-delete-dialog";
 import { AnggotaEditDialog } from "./anggota-edit-dialog";
 import { AnggotaKeluarkanDialog } from "./anggota-keluarkan-dialog";
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
+
 import type {
   AnggotaFormErrors,
   AnggotaRecord,

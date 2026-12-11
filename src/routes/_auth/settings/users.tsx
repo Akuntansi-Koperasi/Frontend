@@ -42,7 +42,7 @@ function RouteComponent() {
   const search = Route.useSearch();
   const queryClient = useQueryClient();
   const { canView, canManage, canDelete } = useMemo(
-    () => getPermissionAccess("pengguna"),
+    () => getPermissionAccess("users"),
     [],
   );
 

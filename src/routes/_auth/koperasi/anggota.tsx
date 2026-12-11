@@ -35,11 +35,11 @@ function RouteComponent() {
   const search = Route.useSearch();
   const queryClient = useQueryClient();
   const { canView, canManage, canDelete } = React.useMemo(
-    () => getPermissionAccess("anggota"),
+    () => getPermissionAccess("members"),
     [],
   );
   const canActivateAccess = React.useMemo(
-    () => getPermissionAccess("pengguna").canManage,
+    () => getPermissionAccess("users").canManage,
     [],
   );
 

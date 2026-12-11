@@ -50,7 +50,7 @@ function RouteComponent() {
   const [editErrors, setEditErrors] = React.useState<PengurusFormErrors>(null);
 
   const { canView, canManage, canDelete } = React.useMemo(
-    () => getPermissionAccess("pengurus"),
+    () => getPermissionAccess("officers"),
     [],
   );
   if (!canView && !canManage && !canDelete) {

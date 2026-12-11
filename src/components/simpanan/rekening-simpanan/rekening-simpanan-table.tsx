@@ -1,10 +1,10 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
   getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 import { Eye, Pencil, Trash2 } from "lucide-react";
 
 import { MOCK_REKENING_TRANSACTIONS } from "./types";
@@ -12,8 +12,9 @@ import { RekeningSimpananAddDialog } from "./rekening-simpanan-add-dialog";
 import { RekeningSimpananDeleteDialog } from "./rekening-simpanan-delete-dialog";
 import { RekeningSimpananEditDialog } from "./rekening-simpanan-edit-dialog";
 import { RekeningSimpananTransactionsDialog } from "./rekening-simpanan-transactions-dialog";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
 
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import type { RekeningSimpananRecord, RekeningTransaction } from "./types";
 
 import { DataTablePagination } from "@/components/data-table-pagination";

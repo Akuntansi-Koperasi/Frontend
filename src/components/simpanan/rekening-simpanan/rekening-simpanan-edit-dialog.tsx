@@ -40,7 +40,7 @@ export function RekeningSimpananEditDialog({
 
   React.useEffect(() => {
     if (rekening && open) {
-      setBungaTahunan(rekening.bungaTahunan?.toString() ?? "");
+      setBungaTahunan(rekening.bungaTahunan.toString());
     }
   }, [rekening, open]);
 

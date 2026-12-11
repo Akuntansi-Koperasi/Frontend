@@ -1,13 +1,13 @@
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
 import type {
   PermissionLevel,
   PermissionMenuItem,
 } from "@/components/settings/roles/types";
-import type { ColumnDef } from "@tanstack/react-table";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { DataTablePagination } from "@/components/data-table-pagination";
@@ -28,9 +28,9 @@ import {
 } from "@/components/ui/table";
 
 const DEFAULT_LEVEL_OPTIONS: Array<{ id: PermissionLevel; label: string }> = [
-  { id: "tanpa_akses", label: "Tanpa Akses" },
-  { id: "lihat", label: "Lihat" },
-  { id: "modifikasi", label: "Modifikasi" },
+  { id: "no_access", label: "Tanpa Akses" },
+  { id: "view", label: "Lihat" },
+  { id: "modify", label: "Modifikasi" },
   { id: "admin", label: "Admin" },
 ];
 
@@ -86,7 +86,7 @@ export function PermissionsTable({
       cell: ({ row }) => (
         <div className="flex justify-center">
           <Select
-            value={levels[row.original.key] ?? "tanpa_akses"}
+            value={levels[row.original.key] ?? "no_access"}
             onValueChange={(v) =>
               onChangeLevel(row.original.key, v as PermissionLevel)
             }

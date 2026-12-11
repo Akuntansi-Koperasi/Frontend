@@ -36,7 +36,7 @@ function RouteComponent() {
   const search = Route.useSearch();
   const queryClient = useQueryClient();
   const { canView, canManage, canDelete } = React.useMemo(
-    () => getPermissionAccess("rekeningsimpanan"),
+    () => getPermissionAccess("savings_accounts"),
     [],
   );
 

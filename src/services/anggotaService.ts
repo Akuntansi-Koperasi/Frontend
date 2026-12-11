@@ -2,13 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { api } from "./api";
 import { handleApiError } from "./errorService";
 import type {
+  AnggotaDropdownOption,
   AnggotaGender,
   AnggotaRecord,
   AnggotaStatus,
   AnggotaUpsertPayload,
 } from "@/components/koperasi/anggota/types";
 
-export type { AnggotaDropdownOption } from "@/components/koperasi/anggota/types";
+export type { AnggotaDropdownOption, AnggotaRecord, AnggotaUpsertPayload };
 
 export type AnggotaParams = {
   page?: number;
@@ -16,11 +17,42 @@ export type AnggotaParams = {
   search?: string;
 };
 
-type ApiListResponse<T> = {
+export type AnggotaListResponse = {
+  data: Array<AnggotaRecord>;
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+};
+
+type BackendMember = {
+  id: number;
+  name: string;
+  identity_number: string | null;
+  email: string;
+  phone: string;
+  gender: "male" | "female";
+  profile_photo: string | null;
+  joined_at: string;
+  exited_at: string | null;
+  status: "permanent" | "temporary" | "exited";
+  access_status: "active" | "inactive";
+  user: {
+    id: number;
+    email: string;
+    profile_photo: string | null;
+  } | null;
+  role: {
+    id: number;
+    name: string;
+  } | null;
+};
+
+type AnggotaListApiResponse = {
   status: string;
   message: string;
-  data: Array<T>;
-  meta?: {
+  data: Array<BackendMember>;
+  meta: {
     current_page: number;
     last_page: number;
     per_page: number;
@@ -28,106 +60,97 @@ type ApiListResponse<T> = {
   };
 };
 
-type ApiRecordResponse<T> = {
+type AnggotaDropdownApiResponse = {
   status: string;
   message: string;
-  data: T;
+  data: Array<{ id: number; name: string }>;
 };
 
-type BackendUser = {
-  id: number;
-  email: string;
-  photo_profile?: string | null;
+type AnggotaMutationResponse = {
+  status: string;
+  message: string;
+  data: BackendMember;
 };
 
-type BackendRole = {
-  id: number;
-  name: string;
-};
+function toBackendGender(gender: AnggotaGender): "male" | "female" {
+  return gender === "wanita" ? "female" : "male";
+}
 
-type BackendAnggota = {
-  id: number;
-  nama: string;
-  ktp: string | null;
-  email: string;
-  telp: string;
-  gender: AnggotaGender;
-  photo_profile: string | null;
-  status: AnggotaStatus;
-  tanggal_masuk: string;
-  tanggal_keluar: string | null;
-  akses?: string | null;
-  user?: BackendUser | null;
-  role?: BackendRole | null;
-};
+function fromBackendGender(gender: string): AnggotaGender {
+  return gender === "female" ? "wanita" : "pria";
+}
 
-const mapAnggota = (anggota: BackendAnggota): AnggotaRecord => ({
-  id: anggota.id,
-  nama: anggota.nama,
-  ktp: anggota.ktp ?? null,
-  email: anggota.email,
-  telp: anggota.telp,
-  gender: anggota.gender,
-  photo_profile: anggota.photo_profile ?? null,
-  tanggal_masuk: anggota.tanggal_masuk,
-  tanggal_keluar: anggota.tanggal_keluar ?? null,
-  status: anggota.status,
-  akses_sistem: Boolean(anggota.user?.id),
-  akses: anggota.akses ?? null,
-  user: anggota.user
-    ? {
-        id: anggota.user.id,
-        email: anggota.user.email,
-        photo_profile: anggota.user.photo_profile ?? null,
-      }
-    : null,
-  role: anggota.role
-    ? {
-        id: anggota.role.id,
-        name: anggota.role.name,
-      }
-    : null,
-});
+function toBackendStatus(
+  status: AnggotaStatus,
+): "permanent" | "temporary" | "exited" {
+  if (status === "tidak tetap") return "temporary";
+  if (status === "keluar") return "exited";
+  return "permanent";
+}
 
-const cleanParams = (params: AnggotaParams): Record<string, unknown> => {
-  const result: Record<string, unknown> = {};
+function fromBackendStatus(status: string): AnggotaStatus {
+  if (status === "temporary") return "tidak tetap";
+  if (status === "exited") return "keluar";
+  return "tetap";
+}
 
-  if (params.page != null) result.page = params.page;
-  if (params.per_page != null) result.per_page = params.per_page;
-  if (params.search != null && params.search !== "")
-    result.search = params.search;
+function mapMember(row: BackendMember): AnggotaRecord {
+  const isActive = row.access_status === "active";
+  return {
+    id: row.id,
+    nama: row.name,
+    ktp: row.identity_number ?? null,
+    email: row.email,
+    telp: row.phone,
+    gender: fromBackendGender(row.gender),
+    photo_profile: row.profile_photo ?? null,
+    tanggal_masuk: row.joined_at,
+    tanggal_keluar: row.exited_at ?? null,
+    status: fromBackendStatus(row.status),
+    akses_sistem: isActive,
+    akses: isActive ? "aktif" : "nonaktif",
+    user: row.user
+      ? {
+          id: row.user.id,
+          email: row.user.email,
+          photo_profile: row.user.profile_photo ?? null,
+        }
+      : null,
+    role: row.role ?? null,
+  };
+}
 
-  return result;
-};
+function toBackendPayload(payload: AnggotaUpsertPayload) {
+  return {
+    name: payload.nama,
+    identity_number: payload.ktp,
+    email: payload.email,
+    phone: payload.telp,
+    gender: toBackendGender(payload.gender),
+    profile_photo: payload.photo_profile,
+    joined_at: payload.tanggal_masuk,
+    exited_at: payload.tanggal_keluar,
+    status: toBackendStatus(payload.status),
+  };
+}
 
 export const getAnggotaList = createServerFn({ method: "GET" })
-  .validator((data: { params?: AnggotaParams }) => data)
+  .validator((data?: { params?: AnggotaParams }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.get<ApiListResponse<BackendAnggota>>(
-        "/anggota",
-        {
-          params: cleanParams(data.params ?? {}),
-        },
-      );
-
-      const payload = response.data;
-      const meta = payload.meta ?? {
-        current_page: 1,
-        last_page: 1,
-        per_page: 10,
-        total: payload.data.length,
-      };
+      const response = await api.get<AnggotaListApiResponse>("/members", {
+        params: data?.params,
+      });
 
       return {
-        current_page: meta.current_page,
-        last_page: meta.last_page,
-        per_page: meta.per_page,
-        total: meta.total,
-        data: payload.data.map(mapAnggota),
-      };
-    } catch (err) {
-      handleApiError(err);
+        data: response.data.data.map(mapMember),
+        current_page: response.data.meta.current_page,
+        last_page: response.data.meta.last_page,
+        per_page: response.data.meta.per_page,
+        total: response.data.meta.total,
+      } satisfies AnggotaListResponse;
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
@@ -135,16 +158,13 @@ export const getAnggotaDropdown = createServerFn({ method: "GET" }).handler(
   async () => {
     try {
       const response =
-        await api.get<ApiListResponse<{ id: number; nama: string }>>(
-          "/anggota/dropdown",
-        );
-
-      return response.data.data.map((anggota) => ({
-        id: anggota.id,
-        nama: anggota.nama,
+        await api.get<AnggotaDropdownApiResponse>("/members/dropdown");
+      return response.data.data.map((row) => ({
+        id: row.id,
+        nama: row.name,
       }));
-    } catch (err) {
-      handleApiError(err);
+    } catch (error) {
+      handleApiError(error);
     }
   },
 );
@@ -153,42 +173,29 @@ export const getAnggotaNoUserDropdown = createServerFn({
   method: "GET",
 }).handler(async () => {
   try {
-    const response = await api.get<
-      ApiListResponse<{ id: number; nama: string }>
-    >("/anggota/dropdown/no-user");
-
-    return response.data.data.map((anggota) => ({
-      id: anggota.id,
-      nama: anggota.nama,
+    const response = await api.get<AnggotaDropdownApiResponse>(
+      "/members/dropdown/no-user",
+    );
+    return response.data.data.map((row) => ({
+      id: row.id,
+      nama: row.name,
     }));
-  } catch (err) {
-    handleApiError(err);
+  } catch (error) {
+    handleApiError(error);
   }
-});
-
-const buildPayload = (payload: AnggotaUpsertPayload) => ({
-  nama: payload.nama,
-  ktp: payload.ktp,
-  email: payload.email,
-  telp: payload.telp,
-  gender: payload.gender,
-  photo_profile: payload.photo_profile,
-  tanggal_masuk: payload.tanggal_masuk,
-  tanggal_keluar: payload.tanggal_keluar,
-  status: payload.status,
 });
 
 export const createAnggota = createServerFn({ method: "POST" })
   .validator((data: { payload: AnggotaUpsertPayload }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.post<ApiRecordResponse<BackendAnggota>>(
-        "/anggota",
-        buildPayload(data.payload),
+      const response = await api.post<AnggotaMutationResponse>(
+        "/members",
+        toBackendPayload(data.payload),
       );
-      return mapAnggota(response.data.data);
-    } catch (err) {
-      handleApiError(err);
+      return mapMember(response.data.data);
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
@@ -196,13 +203,13 @@ export const updateAnggota = createServerFn({ method: "POST" })
   .validator((data: { id: number; payload: AnggotaUpsertPayload }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.put<ApiRecordResponse<BackendAnggota>>(
-        `/anggota/${data.id}`,
-        buildPayload(data.payload),
+      const response = await api.put<AnggotaMutationResponse>(
+        `/members/${data.id}`,
+        toBackendPayload(data.payload),
       );
-      return mapAnggota(response.data.data);
-    } catch (err) {
-      handleApiError(err);
+      return mapMember(response.data.data);
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
@@ -210,12 +217,10 @@ export const deleteAnggota = createServerFn({ method: "POST" })
   .validator((data: { id: number }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.delete<{ status: string; message: string }>(
-        `/anggota/${data.id}`,
-      );
+      const response = await api.delete(`/members/${data.id}`);
       return response.data;
-    } catch (err) {
-      handleApiError(err);
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
@@ -223,15 +228,12 @@ export const aktifkanAnggota = createServerFn({ method: "POST" })
   .validator((data: { id: number; roleId: number }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.patch<ApiRecordResponse<BackendAnggota>>(
-        `/anggota/${data.id}/aktifkan`,
-        {
-          role_id: data.roleId,
-        },
+      const response = await api.post<AnggotaMutationResponse>(
+        `/members/${data.id}/activate`,
+        { role_id: data.roleId },
       );
-
-      return mapAnggota(response.data.data);
-    } catch (err) {
-      handleApiError(err);
+      return mapMember(response.data.data);
+    } catch (error) {
+      handleApiError(error);
     }
   });

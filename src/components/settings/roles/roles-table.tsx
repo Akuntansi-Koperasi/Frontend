@@ -1,17 +1,18 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
   getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpDown, Eye, Pencil, Trash2 } from "lucide-react";
 
 import { RoleDeleteDialog } from "./role-delete-dialog";
 import { RoleEditDialog } from "./role-edit-dialog";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
 
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import type { RoleRecord } from "./types";
 
 import { DataTablePagination } from "@/components/data-table-pagination";
@@ -83,8 +84,8 @@ export function RolesTable({
         const index =
           row.index +
           1 +
-          table.getState().pagination.pageIndex *
-            table.getState().pagination.pageSize;
+          (table as any).getState().pagination.pageIndex *
+            (table as any).getState().pagination.pageSize;
         return (
           <span className="text-muted-foreground font-medium">{index}.</span>
         );

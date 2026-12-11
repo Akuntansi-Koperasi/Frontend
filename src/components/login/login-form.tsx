@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { AlertCircle, Loader2 } from "lucide-react";
@@ -6,6 +5,7 @@ import { GoogleLogin } from "@react-oauth/google";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
+import type * as React from "react";
 import { login, loginWithGoogle } from "@/services/authService";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

@@ -43,7 +43,7 @@ function RouteComponent() {
 
   const queryClient = useQueryClient();
   const { canView, canManage, canDelete } = React.useMemo(
-    () => getPermissionAccess("produkpinjaman"),
+    () => getPermissionAccess("loan_products"),
     [],
   );
 

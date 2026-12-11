@@ -1,10 +1,10 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
   getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 import { ArrowUpDown, Eye, Pencil, Trash2 } from "lucide-react";
 
 import { MOCK_COA_TRANSACTIONS } from "./types";
@@ -12,8 +12,9 @@ import { CoaAddDialog } from "./coa-add-dialog";
 import { CoaDeleteDialog } from "./coa-delete-dialog";
 import { CoaEditDialog } from "./coa-edit-dialog";
 import { CoaTransactionsDialog } from "./coa-transactions-dialog";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
 
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import type { CoaRecord, CoaTransaction } from "./types";
 
 import { DataTablePagination } from "@/components/data-table-pagination";

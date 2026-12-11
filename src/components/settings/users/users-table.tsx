@@ -1,14 +1,16 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 // parent handles queryClient and mutations
 import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
 import { UserDeleteDialog } from "./user-delete-dialog";
 import { UserEditDialog } from "./user-edit-dialog";
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
+
 import type { UserFormErrors, UserRecord } from "@/services/userService";
 import type { RoleOption } from "@/services/roleService";
 import { DataTablePagination } from "@/components/data-table-pagination";

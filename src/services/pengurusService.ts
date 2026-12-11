@@ -1,16 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { api } from "./api";
 import { handleApiError } from "./errorService";
-
 import type {
+  AnggotaOption,
+  JabatanOption,
   PengurusRecord,
   PengurusStatus,
   PengurusUpsertPayload,
-} from "@/components/koperasi/pengurus/types";
-
-export type {
-  AnggotaOption,
-  JabatanOption,
 } from "@/components/koperasi/pengurus/types";
 
 export type PengurusParams = {
@@ -19,34 +15,38 @@ export type PengurusParams = {
   search?: string;
 };
 
-type BackendAnggota = {
-  id: number;
-  nama: string;
-  email: string;
-  photo_profile?: string | null;
+export type PengurusListResponse = {
+  data: Array<PengurusRecord>;
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
 };
 
-type BackendJabatan = {
+type BackendOfficer = {
   id: number;
-  nama_posisi: string;
-  jenis_posisi: string;
-  multiple: boolean | number | string;
+  start_year: number;
+  end_year: number | null;
+  status: "active" | "completed";
+  member: {
+    id: number;
+    name: string;
+    email: string;
+    profile_photo: string | null;
+  };
+  position: {
+    id: number;
+    name: string;
+    type: string;
+    allow_multiple: boolean;
+  };
 };
 
-type PengurusBackendRecord = {
-  id: number;
-  mulai: number | string;
-  selesai: number | string | null;
-  status: PengurusStatus;
-  anggota: BackendAnggota;
-  jabatan: BackendJabatan;
-};
-
-type ApiListResponse<T> = {
+type PengurusListApiResponse = {
   status: string;
   message: string;
-  data: Array<T>;
-  meta?: {
+  data: Array<BackendOfficer>;
+  meta: {
     current_page: number;
     last_page: number;
     per_page: number;
@@ -54,65 +54,88 @@ type ApiListResponse<T> = {
   };
 };
 
-type ApiRecordResponse<T> = {
+type PengurusMutationResponse = {
   status: string;
   message: string;
-  data: T;
+  data: BackendOfficer;
 };
 
-const mapBackendRecord = (record: PengurusBackendRecord): PengurusRecord => ({
-  id: record.id,
-  anggotaId: record.anggota.id,
-  jabatanId: record.jabatan.id,
-  nama: record.anggota.nama,
-  email: record.anggota.email,
-  avatar: record.anggota.photo_profile ?? null,
-  jabatan: record.jabatan.nama_posisi,
-  kategori: record.jabatan.jenis_posisi,
-  mulaiMenjabat: Number(record.mulai),
-  selesaiMenjabat: record.selesai == null ? null : Number(record.selesai),
-  status: record.status,
-});
-
-const cleanParams = (params: PengurusParams): Record<string, unknown> => {
-  const result: Record<string, unknown> = {};
-
-  if (params.page != null) result.page = params.page;
-  if (params.per_page != null) result.per_page = params.per_page;
-  if (params.search != null && params.search !== "")
-    result.search = params.search;
-
-  return result;
+type AnggotaDropdownApiResponse = {
+  status: string;
+  message: string;
+  data: Array<{
+    id: number;
+    name: string;
+    email: string;
+    profile_photo?: string | null;
+  }>;
 };
+
+type JabatanDropdownApiResponse = {
+  status: string;
+  message: string;
+  data: Array<{
+    id: number;
+    name: string;
+    type: string;
+    allow_multiple: boolean;
+  }>;
+};
+
+function toBackendStatus(status: PengurusStatus): "active" | "completed" {
+  return status === "selesai" ? "completed" : "active";
+}
+
+function fromBackendStatus(status: string): PengurusStatus {
+  return status === "completed" ? "selesai" : "aktif";
+}
+
+function fromPositionType(type: string): string {
+  switch (type) {
+    case "chairperson":
+      return "ketua";
+    case "secretary":
+      return "sekretaris";
+    case "treasurer":
+      return "bendahara";
+    default:
+      return "lain-lain";
+  }
+}
+
+function mapOfficer(row: BackendOfficer): PengurusRecord {
+  return {
+    id: row.id,
+    anggotaId: row.member.id,
+    jabatanId: row.position.id,
+    nama: row.member.name,
+    email: row.member.email,
+    avatar: row.member.profile_photo ?? null,
+    jabatan: row.position.name,
+    kategori: fromPositionType(row.position.type),
+    mulaiMenjabat: row.start_year,
+    selesaiMenjabat: row.end_year ?? null,
+    status: fromBackendStatus(row.status),
+  };
+}
 
 export const getPengurusList = createServerFn({ method: "GET" })
-  .validator((data: { params?: PengurusParams }) => data)
+  .validator((data?: { params?: PengurusParams }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.get<ApiListResponse<PengurusBackendRecord>>(
-        "/pengurus",
-        {
-          params: cleanParams(data.params ?? {}),
-        },
-      );
-
-      const payload = response.data;
-      const meta = payload.meta ?? {
-        current_page: 1,
-        last_page: 1,
-        per_page: 10,
-        total: payload.data.length,
-      };
+      const response = await api.get<PengurusListApiResponse>("/officers", {
+        params: data?.params,
+      });
 
       return {
-        current_page: meta.current_page,
-        last_page: meta.last_page,
-        per_page: meta.per_page,
-        total: meta.total,
-        data: payload.data.map(mapBackendRecord),
-      };
-    } catch (err) {
-      handleApiError(err);
+        data: response.data.data.map(mapOfficer),
+        current_page: response.data.meta.current_page,
+        last_page: response.data.meta.last_page,
+        per_page: response.data.meta.per_page,
+        total: response.data.meta.total,
+      } satisfies PengurusListResponse;
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
@@ -120,16 +143,15 @@ export const getAnggotaDropdown = createServerFn({ method: "GET" }).handler(
   async () => {
     try {
       const response =
-        await api.get<ApiListResponse<BackendAnggota>>("/anggota/dropdown");
-
-      return response.data.data.map((anggota) => ({
-        id: anggota.id,
-        nama: anggota.nama,
-        email: anggota.email,
-        photo_profile: anggota.photo_profile ?? null,
+        await api.get<AnggotaDropdownApiResponse>("/members/dropdown");
+      return response.data.data.map((row): AnggotaOption => ({
+        id: row.id,
+        nama: row.name,
+        email: row.email,
+        photo_profile: row.profile_photo ?? null,
       }));
-    } catch (err) {
-      handleApiError(err);
+    } catch (error) {
+      handleApiError(error);
     }
   },
 );
@@ -137,17 +159,17 @@ export const getAnggotaDropdown = createServerFn({ method: "GET" }).handler(
 export const getJabatanDropdown = createServerFn({ method: "GET" }).handler(
   async () => {
     try {
-      const response =
-        await api.get<ApiListResponse<BackendJabatan>>("/jabatan/dropdown");
-
-      return response.data.data.map((jabatan) => ({
-        id: jabatan.id,
-        nama_posisi: jabatan.nama_posisi,
-        jenis_posisi: jabatan.jenis_posisi,
-        multiple: Boolean(jabatan.multiple),
+      const response = await api.get<JabatanDropdownApiResponse>(
+        "/positions/dropdown",
+      );
+      return response.data.data.map((row): JabatanOption => ({
+        id: row.id,
+        nama_posisi: row.name,
+        jenis_posisi: fromPositionType(row.type),
+        multiple: Boolean(row.allow_multiple),
       }));
-    } catch (err) {
-      handleApiError(err);
+    } catch (error) {
+      handleApiError(error);
     }
   },
 );
@@ -156,24 +178,16 @@ export const createPengurus = createServerFn({ method: "POST" })
   .validator((data: { payload: PengurusUpsertPayload }) => data)
   .handler(async ({ data }) => {
     try {
-      const body = {
-        anggota_id: data.payload.anggotaId,
-        jabatan_id: data.payload.jabatanId,
-        mulai: String(data.payload.mulaiMenjabat),
-        selesai:
-          data.payload.selesaiMenjabat == null
-            ? null
-            : String(data.payload.selesaiMenjabat),
-        status: data.payload.status,
-      };
-
-      const response = await api.post<ApiRecordResponse<PengurusBackendRecord>>(
-        "/pengurus",
-        body,
-      );
-      return mapBackendRecord(response.data.data);
-    } catch (err) {
-      handleApiError(err);
+      const response = await api.post<PengurusMutationResponse>("/officers", {
+        member_id: data.payload.anggotaId,
+        position_id: data.payload.jabatanId,
+        start_year: data.payload.mulaiMenjabat,
+        end_year: data.payload.selesaiMenjabat ?? null,
+        status: toBackendStatus(data.payload.status),
+      });
+      return mapOfficer(response.data.data);
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
@@ -181,36 +195,18 @@ export const updatePengurus = createServerFn({ method: "POST" })
   .validator((data: { id: number; payload: PengurusUpsertPayload }) => data)
   .handler(async ({ data }) => {
     try {
-      const body = {
-        jabatan_id: data.payload.jabatanId,
-        mulai: String(data.payload.mulaiMenjabat),
-        selesai:
-          data.payload.selesaiMenjabat == null
-            ? null
-            : String(data.payload.selesaiMenjabat),
-        status: data.payload.status,
-      };
-
-      const response = await api.put<ApiRecordResponse<PengurusBackendRecord>>(
-        `/pengurus/${data.id}`,
-        body,
+      const response = await api.put<PengurusMutationResponse>(
+        `/officers/${data.id}`,
+        {
+          position_id: data.payload.jabatanId,
+          start_year: data.payload.mulaiMenjabat,
+          end_year: data.payload.selesaiMenjabat ?? null,
+          status: toBackendStatus(data.payload.status),
+        },
       );
-      return mapBackendRecord(response.data.data);
-    } catch (err) {
-      handleApiError(err);
-    }
-  });
-
-export const deletePengurus = createServerFn({ method: "POST" })
-  .validator((data: { id: number }) => data)
-  .handler(async ({ data }) => {
-    try {
-      const response = await api.delete<{ status: string; message: string }>(
-        `/pengurus/${data.id}`,
-      );
-      return response.data;
-    } catch (err) {
-      handleApiError(err);
+      return mapOfficer(response.data.data);
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
@@ -218,11 +214,22 @@ export const akhiriPengurus = createServerFn({ method: "POST" })
   .validator((data: { id: number }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.patch<
-        ApiRecordResponse<PengurusBackendRecord>
-      >(`/pengurus/${data.id}/akhiri`);
-      return mapBackendRecord(response.data.data);
-    } catch (err) {
-      handleApiError(err);
+      const response = await api.post<PengurusMutationResponse>(
+        `/officers/${data.id}/end`,
+      );
+      return mapOfficer(response.data.data);
+    } catch (error) {
+      handleApiError(error);
+    }
+  });
+
+export const deletePengurus = createServerFn({ method: "POST" })
+  .validator((data: { id: number }) => data)
+  .handler(async ({ data }) => {
+    try {
+      const response = await api.delete(`/officers/${data.id}`);
+      return response.data;
+    } catch (error) {
+      handleApiError(error);
     }
   });

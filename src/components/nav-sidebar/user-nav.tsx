@@ -8,7 +8,7 @@ import {
   LogOut,
   User as UserIcon,
 } from "lucide-react";
-import { parse } from "cookie";
+import { parseCookie } from "cookie";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import type { Koperasi } from "@/services/authService";
@@ -30,7 +30,7 @@ import { logout as logoutFn } from "@/services/authService";
 function getKoperasiList(): Array<Koperasi> {
   try {
     if (typeof document === "undefined") return [];
-    const cookies = parse(document.cookie);
+    const cookies = parseCookie(document.cookie);
     const stored = cookies.koperasiList;
     return stored ? JSON.parse(decodeURIComponent(stored)) : [];
   } catch {
@@ -41,7 +41,7 @@ function getKoperasiList(): Array<Koperasi> {
 function getActiveKoperasiId(): number | null {
   try {
     if (typeof document === "undefined") return null;
-    const cookies = parse(document.cookie);
+    const cookies = parseCookie(document.cookie);
     const stored = cookies.koperasiActive;
     if (!stored) return null;
     const parsed = JSON.parse(decodeURIComponent(stored));
@@ -55,7 +55,7 @@ function getActiveKoperasiId(): number | null {
 function getActiveKoperasi(): Koperasi | null {
   try {
     if (typeof document === "undefined") return null;
-    const cookies = parse(document.cookie);
+    const cookies = parseCookie(document.cookie);
     const stored = cookies.koperasiActive;
     return stored ? (JSON.parse(decodeURIComponent(stored)) as Koperasi) : null;
   } catch {

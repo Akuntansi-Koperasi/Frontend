@@ -39,7 +39,7 @@ function RouteComponent() {
 
   const queryClient = useQueryClient();
   const { canView, canManage, canDelete } = React.useMemo(
-    () => getPermissionAccess("jabatan"),
+    () => getPermissionAccess("positions"),
     [],
   );
   if (!canView && !canManage && !canDelete) {

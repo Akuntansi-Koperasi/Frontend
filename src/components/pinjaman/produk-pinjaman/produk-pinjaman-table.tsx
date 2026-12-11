@@ -1,15 +1,17 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
   getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
 import { ProdukPinjamanAddDialog } from "./produk-pinjaman-add-dialog";
 import { ProdukPinjamanEditDialog } from "./produk-pinjaman-edit-dialog";
 import { ProdukPinjamanDeleteDialog } from "./produk-pinjaman-delete-dialog";
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
+
 import type { ProdukPinjamanRecord } from "./types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

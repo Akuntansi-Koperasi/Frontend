@@ -36,7 +36,7 @@ function RouteComponent() {
   const queryClient = useQueryClient();
   const search = Route.useSearch();
   const { canView, canManage, canDelete } = useMemo(
-    () => getPermissionAccess("peran"),
+    () => getPermissionAccess("roles"),
     [],
   );
 

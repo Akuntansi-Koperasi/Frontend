@@ -2,174 +2,184 @@ import { createServerFn } from "@tanstack/react-start";
 import { api } from "./api";
 import { handleApiError } from "./errorService";
 
+export type ProdukPinjamanJenis = "Menurun" | "Flat" | "Anuitas";
+export type ProdukPinjamanPeriode =
+  "Harian" | "Mingguan" | "Bulanan" | "Tahunan";
+
+export type ProdukPinjamanRecord = {
+  id: number;
+  nama: string;
+  jenis: ProdukPinjamanJenis;
+  periode: ProdukPinjamanPeriode;
+  bunga: number;
+  keterangan: string;
+};
+
+export type ProdukPinjamanListResult = ProdukPinjamanListResponse;
+
 export type ProdukPinjamanParams = {
   page?: number;
   per_page?: number;
   search?: string;
 };
 
-export type ProdukPinjamanBackendRecord = {
-  id: number;
-  nama: string;
-  jenis?: string;
-  type?: string;
-  periode_pinjaman?: string;
-  suku_bunga: number | string | null;
-  keterangan: string | null;
-};
-
-export type JenisPinjamanBackend = "menurun" | "flat" | "anuitas";
-export type PeriodePinjamanBackend =
-  | "harian"
-  | "mingguan"
-  | "bulanan"
-  | "tahunan";
-
-export type ProdukPinjamanRecord = {
-  id: number;
-  nama: string;
-  jenis: "Menurun" | "Flat" | "Anuitas";
-  periode: "Harian" | "Mingguan" | "Bulanan" | "Tahunan";
-  bunga: number;
-  keterangan: string;
-};
-
 export type ProdukPinjamanListResponse = {
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  data: Array<ProdukPinjamanBackendRecord>;
-};
-
-export type ProdukPinjamanListResult = {
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
   data: Array<ProdukPinjamanRecord>;
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
 };
 
-const mapBackend = (b: ProdukPinjamanBackendRecord): ProdukPinjamanRecord => {
-  const jenisRaw = (b.type || b.jenis || "").toString();
-  const jenis = jenisRaw
-    ? jenisRaw.charAt(0).toUpperCase() + jenisRaw.slice(1)
-    : "Menurun";
+type BackendLoanProduct = {
+  id: number;
+  name: string;
+  type: "declining" | "flat" | "annuity";
+  loan_period: "daily" | "weekly" | "monthly" | "yearly";
+  interest_rate: number;
+  description: string | null;
+};
 
-  const periodeRaw = (b.periode_pinjaman || "").toString();
-  const periode = periodeRaw
-    ? periodeRaw.charAt(0).toUpperCase() + periodeRaw.slice(1)
-    : "Bulanan";
-
-  return {
-    id: b.id,
-    nama: b.nama,
-    jenis: jenis as ProdukPinjamanRecord["jenis"],
-    periode: periode as ProdukPinjamanRecord["periode"],
-    bunga: Number(b.suku_bunga || 0),
-    keterangan: b.keterangan || "",
+type ProdukPinjamanListApiResponse = {
+  status: string;
+  message: string;
+  data: Array<BackendLoanProduct>;
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
   };
 };
 
+type ProdukPinjamanMutationResponse = {
+  status: string;
+  message: string;
+  data: BackendLoanProduct;
+};
+
+function toBackendType(
+  jenis: ProdukPinjamanJenis,
+): "declining" | "flat" | "annuity" {
+  if (jenis === "Flat") return "flat";
+  if (jenis === "Anuitas") return "annuity";
+  return "declining";
+}
+
+function fromBackendType(type: string): ProdukPinjamanJenis {
+  if (type === "flat") return "Flat";
+  if (type === "annuity") return "Anuitas";
+  return "Menurun";
+}
+
+function toBackendPeriod(
+  periode: ProdukPinjamanPeriode,
+): "daily" | "weekly" | "monthly" | "yearly" {
+  if (periode === "Harian") return "daily";
+  if (periode === "Mingguan") return "weekly";
+  if (periode === "Tahunan") return "yearly";
+  return "monthly";
+}
+
+function fromBackendPeriod(period: string): ProdukPinjamanPeriode {
+  if (period === "daily") return "Harian";
+  if (period === "weekly") return "Mingguan";
+  if (period === "yearly") return "Tahunan";
+  return "Bulanan";
+}
+
+function mapLoanProduct(row: BackendLoanProduct): ProdukPinjamanRecord {
+  return {
+    id: row.id,
+    nama: row.name,
+    jenis: fromBackendType(row.type),
+    periode: fromBackendPeriod(row.loan_period),
+    bunga: Number(row.interest_rate),
+    keterangan: row.description ?? "",
+  };
+}
+
 export const getProdukPinjamanList = createServerFn({ method: "GET" })
-  .validator((data: { params?: ProdukPinjamanParams }) => data)
-  .handler(async ({ data }): Promise<ProdukPinjamanListResult> => {
+  .validator((data?: { params?: ProdukPinjamanParams }) => data)
+  .handler(async ({ data }) => {
     try {
-      const cleanParams: Record<string, any> = {};
-      const params = data.params ?? {};
-      if (params.page != null) cleanParams.page = params.page;
-      if (params.per_page != null) cleanParams.per_page = params.per_page;
-      if (params.search != null && params.search !== "")
-        cleanParams.search = params.search;
+      const response = await api.get<ProdukPinjamanListApiResponse>(
+        "/loan-products",
+        {
+          params: data?.params,
+        },
+      );
 
-      const response = await api.get<{
-        status: string;
-        message: string;
-        data: ProdukPinjamanListResponse;
-      }>("/produk-pinjaman", {
-        params: cleanParams,
-      });
-
-      const payload = response.data;
-
-      if (Array.isArray(payload.data)) {
-        const items = payload.data as Array<ProdukPinjamanBackendRecord>;
-        const meta = (payload as any).meta ?? {
-          current_page: 1,
-          last_page: 1,
-          per_page: 10,
-          total: items.length,
-        };
-        return {
-          current_page: meta.current_page,
-          last_page: meta.last_page,
-          per_page: meta.per_page,
-          total: meta.total,
-          data: items.map(mapBackend),
-        };
-      }
-
-      const d = payload.data;
       return {
-        current_page: d.current_page,
-        last_page: d.last_page,
-        per_page: d.per_page,
-        total: d.total,
-        data: d.data.map(mapBackend),
-      };
-    } catch (err) {
-      handleApiError(err);
-      throw err; // Never reached, but satisfies TypeScript
+        data: response.data.data.map(mapLoanProduct),
+        current_page: response.data.meta.current_page,
+        last_page: response.data.meta.last_page,
+        per_page: response.data.meta.per_page,
+        total: response.data.meta.total,
+      } satisfies ProdukPinjamanListResponse;
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
 export const createProdukPinjaman = createServerFn({ method: "POST" })
-  .validator((data: { payload: Omit<ProdukPinjamanRecord, "id"> }) => data)
+  .validator(
+    (data: {
+      payload: {
+        nama: string;
+        jenis: ProdukPinjamanJenis;
+        periode: ProdukPinjamanPeriode;
+        bunga: number;
+        keterangan?: string | null;
+      };
+    }) => data,
+  )
   .handler(async ({ data }) => {
     try {
-      const body = {
-        nama: data.payload.nama,
-        type: data.payload.jenis.toLowerCase(),
-        periode_pinjaman: data.payload.periode.toLowerCase(),
-        suku_bunga: data.payload.bunga,
-        keterangan: data.payload.keterangan,
-      };
-
-      const response = await api.post<{
-        status: string;
-        message: string;
-        data: ProdukPinjamanBackendRecord;
-      }>("/produk-pinjaman", body);
-
-      return mapBackend(response.data.data);
-    } catch (err) {
-      handleApiError(err);
+      const response = await api.post<ProdukPinjamanMutationResponse>(
+        "/loan-products",
+        {
+          name: data.payload.nama,
+          type: toBackendType(data.payload.jenis),
+          loan_period: toBackendPeriod(data.payload.periode),
+          interest_rate: data.payload.bunga,
+          description: data.payload.keterangan ?? null,
+        },
+      );
+      return mapLoanProduct(response.data.data);
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
 export const updateProdukPinjaman = createServerFn({ method: "POST" })
   .validator(
-    (data: { id: number; payload: Omit<ProdukPinjamanRecord, "id"> }) => data,
+    (data: {
+      id: number;
+      payload: {
+        nama: string;
+        jenis: ProdukPinjamanJenis;
+        periode: ProdukPinjamanPeriode;
+        bunga: number;
+        keterangan?: string | null;
+      };
+    }) => data,
   )
   .handler(async ({ data }) => {
     try {
-      const body = {
-        nama: data.payload.nama,
-        type: data.payload.jenis.toLowerCase(),
-        periode_pinjaman: data.payload.periode.toLowerCase(),
-        suku_bunga: data.payload.bunga,
-        keterangan: data.payload.keterangan,
-      };
-
-      const response = await api.put<{
-        status: string;
-        message: string;
-        data: ProdukPinjamanBackendRecord;
-      }>(`/produk-pinjaman/${data.id}`, body);
-
-      return mapBackend(response.data.data);
-    } catch (err) {
-      handleApiError(err);
+      const response = await api.put<ProdukPinjamanMutationResponse>(
+        `/loan-products/${data.id}`,
+        {
+          name: data.payload.nama,
+          type: toBackendType(data.payload.jenis),
+          loan_period: toBackendPeriod(data.payload.periode),
+          interest_rate: data.payload.bunga,
+          description: data.payload.keterangan ?? null,
+        },
+      );
+      return mapLoanProduct(response.data.data);
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
@@ -177,11 +187,9 @@ export const deleteProdukPinjaman = createServerFn({ method: "POST" })
   .validator((data: { id: number }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.delete<{ status: string; message: string }>(
-        `/produk-pinjaman/${data.id}`,
-      );
+      const response = await api.delete(`/loan-products/${data.id}`);
       return response.data;
-    } catch (err) {
-      handleApiError(err);
+    } catch (error) {
+      handleApiError(error);
     }
   });
