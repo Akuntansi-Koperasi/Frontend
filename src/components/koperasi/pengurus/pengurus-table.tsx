@@ -97,12 +97,9 @@ export function PengurusTable({
     {
       id: "index",
       header: "No.",
-      cell: ({ row, table }) => {
+      cell: ({ row }) => {
         const index =
-          row.index +
-          1 +
-          (table as any).getState().pagination.pageIndex *
-            (table as any).getState().pagination.pageSize;
+          pagination.pageIndex * pagination.pageSize + row.index + 1;
         return (
           <span className="text-muted-foreground font-medium">{index}.</span>
         );
