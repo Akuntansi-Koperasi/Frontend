@@ -1,18 +1,19 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
   getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 import { ArrowUpDown, Pencil, Power, Trash2 } from "lucide-react";
 
 import { PengurusAddDialog } from "./pengurus-add-dialog";
 import { PengurusEditDialog } from "./pengurus-edit-dialog";
 import { PengurusDeleteDialog } from "./pengurus-delete-dialog";
 import { PengurusAkhiriDialog } from "./pengurus-akhiri-dialog";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
 
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import type {
   AnggotaOption,
   JabatanOption,
@@ -22,6 +23,7 @@ import type {
 } from "./types";
 
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { idOfficer } from "@/locales";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import {
   Table,
@@ -95,13 +97,10 @@ export function PengurusTable({
   const columns: Array<ColumnDef<PengurusRecord>> = [
     {
       id: "index",
-      header: "No.",
-      cell: ({ row, table }) => {
+      header: idOfficer.table.indexHeader,
+      cell: ({ row }) => {
         const index =
-          row.index +
-          1 +
-          table.getState().pagination.pageIndex *
-            table.getState().pagination.pageSize;
+          pagination.pageIndex * pagination.pageSize + row.index + 1;
         return (
           <span className="text-muted-foreground font-medium">{index}.</span>
         );
@@ -115,7 +114,7 @@ export function PengurusTable({
           className="p-0 hover:bg-transparent font-bold text-slate-900 justify-start cursor-pointer"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Anggota
+          {idOfficer.table.memberHeader}
           <ArrowUpDown className="ml-2 h-4 w-4 text-muted-foreground" />
         </Button>
       ),
@@ -140,7 +139,7 @@ export function PengurusTable({
     },
     {
       accessorKey: "jabatan",
-      header: "Jabatan",
+      header: idOfficer.table.positionHeader,
       cell: ({ row }) => (
         <div className="flex flex-col text-left text-sm">
           <span className="font-medium text-slate-900">
@@ -154,26 +153,26 @@ export function PengurusTable({
     },
     {
       accessorKey: "mulaiMenjabat",
-      header: "Mulai Menjabat",
+      header: idOfficer.table.startYearHeader,
       cell: ({ row }) => (
         <span className="text-sm">{row.original.mulaiMenjabat}</span>
       ),
     },
     {
       accessorKey: "selesaiMenjabat",
-      header: "Selesai Menjabat",
+      header: idOfficer.table.endYearHeader,
       cell: ({ row }) => (
         <span className="text-sm">{row.original.selesaiMenjabat ?? "-"}</span>
       ),
     },
     {
       accessorKey: "status",
-      header: "Status",
+      header: idOfficer.table.statusHeader,
       cell: ({ row }) =>
         row.original.status === "aktif" ? (
-          <Badge variant={"green"}>Aktif</Badge>
+          <Badge variant={"green"}>{idOfficer.status.aktif}</Badge>
         ) : (
-          <Badge variant={"secondary"}>Selesai</Badge>
+          <Badge variant={"secondary"}>{idOfficer.status.selesai}</Badge>
         ),
     },
   ];
@@ -181,7 +180,7 @@ export function PengurusTable({
   if (canManage || canDelete) {
     columns.push({
       id: "actions",
-      header: "Action",
+      header: idOfficer.table.actionsHeader,
       cell: ({ row }) => (
         <div className="flex items-center gap-2 justify-center">
           {canManage ? (
@@ -194,7 +193,7 @@ export function PengurusTable({
                   setEditing(row.original);
                   setEditOpen(true);
                 }}
-                title="Edit"
+                title={idOfficer.table.editTooltip}
               >
                 <Pencil className="h-4 w-4" />
               </Button>
@@ -208,7 +207,7 @@ export function PengurusTable({
                     setAkhiring(row.original);
                     setAkhiriOpen(true);
                   }}
-                  title="Akhiri Jabatan"
+                  title={idOfficer.table.endTooltip}
                 >
                   <Power className="h-4 w-4" />
                 </Button>
@@ -225,7 +224,7 @@ export function PengurusTable({
                 setDeleting(row.original);
                 setDeleteOpen(true);
               }}
-              title="Hapus"
+              title={idOfficer.table.deleteTooltip}
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -336,7 +335,7 @@ export function PengurusTable({
                       colSpan={columns.length}
                       className="h-24 text-center"
                     >
-                      Tidak ada pengurus ditemukan.
+                      {idOfficer.table.empty}
                     </TableCell>
                   </TableRow>
                 )}

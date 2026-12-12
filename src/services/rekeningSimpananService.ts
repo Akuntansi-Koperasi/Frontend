@@ -2,27 +2,16 @@ import { createServerFn } from "@tanstack/react-start";
 import { api } from "./api";
 import { handleApiError } from "./errorService";
 
-export type RekeningSimpananParams = {
-  page?: number;
-  per_page?: number;
-  search?: string;
+export type AnggotaOption = {
+  id: number;
+  nama: string;
+  email: string;
+  photo_profile?: string | null;
 };
 
-export type BackendRekeningSimpanan = {
+export type ProdukSimpananOption = {
   id: number;
-  anggota: {
-    id: number;
-    nama: string;
-    email: string;
-    photo_profile: string | null;
-  };
-  produkSimpanan: {
-    id: number;
-    nama: string;
-  };
-  no_rek_simpanan: string;
-  saldo: string;
-  suku_bunga_tahunan: number | null;
+  nama: string;
 };
 
 export type RekeningSimpananRecord = {
@@ -30,158 +19,141 @@ export type RekeningSimpananRecord = {
   anggotaId: number;
   anggotaNama: string;
   anggotaEmail: string;
-  anggotaPhoto: string | null;
+  anggotaAvatar?: string | null;
+  anggotaPhoto?: string | null;
   produkId: number;
   produkNama: string;
   nomorRekening: string;
   saldo: number;
-  bungaTahunan: number | null;
+  nominalDefault: number;
+  bungaPerTahun: number;
+  bungaTahunan: number;
 };
 
-const mapRekeningSimpanan = (
-  b: BackendRekeningSimpanan,
-): RekeningSimpananRecord => ({
-  id: b.id,
-  anggotaId: b.anggota.id,
-  anggotaNama: b.anggota.nama,
-  anggotaEmail: b.anggota.email,
-  anggotaPhoto: b.anggota.photo_profile,
-  produkId: b.produkSimpanan.id,
-  produkNama: b.produkSimpanan.nama,
-  nomorRekening: b.no_rek_simpanan,
-  saldo: Number(b.saldo),
-  bungaTahunan: b.suku_bunga_tahunan,
-});
+export type RekeningSimpananParams = {
+  page?: number;
+  per_page?: number;
+  search?: string;
+};
 
-export type RekeningSimpananListResult = {
+export type RekeningSimpananListResponse = {
+  data: Array<RekeningSimpananRecord>;
   current_page: number;
   last_page: number;
   per_page: number;
   total: number;
-  data: Array<RekeningSimpananRecord>;
 };
 
+type BackendSavingsAccount = {
+  id: number;
+  member: {
+    id: number;
+    name: string;
+    email: string;
+    profile_photo?: string | null;
+  };
+  savings_product: {
+    id: number;
+    name: string;
+  };
+  account_number: string;
+  balance: number;
+  default_amount: number;
+  annual_interest_rate: number;
+};
+
+type RekeningSimpananListApiResponse = {
+  status: string;
+  message: string;
+  data: Array<BackendSavingsAccount>;
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+};
+
+type RekeningSimpananMutationResponse = {
+  status: string;
+  message: string;
+  data: BackendSavingsAccount;
+};
+
+type AnggotaDropdownApiResponse = {
+  status: string;
+  message: string;
+  data: Array<{
+    id: number;
+    name: string;
+    email: string;
+    profile_photo?: string | null;
+  }>;
+};
+
+type ProdukDropdownApiResponse = {
+  status: string;
+  message: string;
+  data: Array<{
+    id: number;
+    name: string;
+  }>;
+};
+
+function mapSavingsAccount(row: BackendSavingsAccount): RekeningSimpananRecord {
+  return {
+    id: row.id,
+    anggotaId: row.member.id,
+    anggotaNama: row.member.name,
+    anggotaEmail: row.member.email,
+    anggotaAvatar: row.member.profile_photo ?? null,
+    anggotaPhoto: row.member.profile_photo ?? null,
+    produkId: row.savings_product.id,
+    produkNama: row.savings_product.name,
+    nomorRekening: row.account_number,
+    saldo: Number(row.balance),
+    nominalDefault: Number(row.default_amount),
+    bungaPerTahun: Number(row.annual_interest_rate),
+    bungaTahunan: Number(row.annual_interest_rate),
+  };
+}
+
 export const getRekeningSimpananList = createServerFn({ method: "GET" })
-  .validator((data: { params?: RekeningSimpananParams }) => data)
-  .handler(async ({ data }): Promise<RekeningSimpananListResult> => {
+  .validator((data?: { params?: RekeningSimpananParams }) => data)
+  .handler(async ({ data }) => {
     try {
-      const cleanParams: Record<string, unknown> = {};
-      const params = data.params ?? {};
-      if (params.page != null) cleanParams.page = params.page;
-      if (params.per_page != null) cleanParams.per_page = params.per_page;
-      if (params.search != null && params.search !== "")
-        cleanParams.search = params.search;
-
-      const response = await api.get<{
-        status: string;
-        message: string;
-        data: Array<BackendRekeningSimpanan>;
-        meta?: {
-          current_page: number;
-          last_page: number;
-          per_page: number;
-          total: number;
-        };
-      }>("/rekening-simpanan", {
-        params: cleanParams,
-      });
-
-      const payload = response.data;
-      const meta = payload.meta ?? {
-        current_page: 1,
-        last_page: 1,
-        per_page: 10,
-        total: payload.data.length,
-      };
+      const response = await api.get<RekeningSimpananListApiResponse>(
+        "/savings-accounts",
+        {
+          params: data?.params,
+        },
+      );
 
       return {
-        current_page: meta.current_page,
-        last_page: meta.last_page,
-        per_page: meta.per_page,
-        total: meta.total,
-        data: payload.data.map(mapRekeningSimpanan),
-      };
-    } catch (err) {
-      handleApiError(err);
-      throw err;
-    }
-  });
-
-export const createRekeningSimpanan = createServerFn({ method: "POST" })
-  .validator(
-    (data: {
-      payload: {
-        anggota_id: number;
-        produk_simpanan_id: number;
-        suku_bunga_tahunan?: number;
-      };
-    }) => data,
-  )
-  .handler(async ({ data }) => {
-    try {
-      const response = await api.post<{
-        status: string;
-        message: string;
-        data: BackendRekeningSimpanan;
-      }>("/rekening-simpanan", data.payload);
-      return mapRekeningSimpanan(response.data.data);
-    } catch (err) {
-      handleApiError(err);
-      throw err;
-    }
-  });
-
-export const updateRekeningSimpanan = createServerFn({ method: "POST" })
-  .validator(
-    (data: {
-      id: number;
-      payload: {
-        anggota_id: number;
-        produk_simpanan_id: number;
-        suku_bunga_tahunan?: number;
-      };
-    }) => data,
-  )
-  .handler(async ({ data }) => {
-    try {
-      const response = await api.put<{
-        status: string;
-        message: string;
-        data: BackendRekeningSimpanan;
-      }>(`/rekening-simpanan/${data.id}`, data.payload);
-      return mapRekeningSimpanan(response.data.data);
-    } catch (err) {
-      handleApiError(err);
-      throw err;
-    }
-  });
-
-export const deleteRekeningSimpanan = createServerFn({ method: "POST" })
-  .validator((data: { id: number }) => data)
-  .handler(async ({ data }) => {
-    try {
-      const response = await api.delete<{ status: string; message: string }>(
-        `/rekening-simpanan/${data.id}`,
-      );
-      return response.data;
-    } catch (err) {
-      handleApiError(err);
-      throw err;
+        data: response.data.data.map(mapSavingsAccount),
+        current_page: response.data.meta.current_page,
+        last_page: response.data.meta.last_page,
+        per_page: response.data.meta.per_page,
+        total: response.data.meta.total,
+      } satisfies RekeningSimpananListResponse;
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
 export const getAnggotaDropdown = createServerFn({ method: "GET" }).handler(
   async () => {
     try {
-      const response = await api.get<{
-        status: string;
-        message: string;
-        data: Array<{ id: number; nama: string }>;
-      }>("/anggota/dropdown");
-      return response.data.data;
-    } catch (err) {
-      handleApiError(err);
-      throw err;
+      const response =
+        await api.get<AnggotaDropdownApiResponse>("/members/dropdown");
+      return response.data.data.map((row): AnggotaOption => ({
+        id: row.id,
+        nama: row.name,
+        email: row.email,
+        photo_profile: row.profile_photo ?? null,
+      }));
+    } catch (error) {
+      handleApiError(error);
     }
   },
 );
@@ -190,14 +162,78 @@ export const getProdukSimpananDropdown = createServerFn({
   method: "GET",
 }).handler(async () => {
   try {
-    const response = await api.get<{
-      status: string;
-      message: string;
-      data: Array<{ id: number; nama: string }>;
-    }>("/produk-simpanan/dropdown");
-    return response.data.data;
-  } catch (err) {
-    handleApiError(err);
-    throw err;
+    const response = await api.get<ProdukDropdownApiResponse>(
+      "/savings-products/dropdown",
+    );
+    return response.data.data.map((row): ProdukSimpananOption => ({
+      id: row.id,
+      nama: row.name,
+    }));
+  } catch (error) {
+    handleApiError(error);
   }
 });
+
+export const createRekeningSimpanan = createServerFn({ method: "POST" })
+  .validator(
+    (data: {
+      payload: {
+        anggota_id: number;
+        produk_simpanan_id: number;
+        nominal_default: number;
+        bunga_per_tahun: number;
+      };
+    }) => data,
+  )
+  .handler(async ({ data }) => {
+    try {
+      const response = await api.post<RekeningSimpananMutationResponse>(
+        "/savings-accounts",
+        {
+          member_id: data.payload.anggota_id,
+          savings_product_id: data.payload.produk_simpanan_id,
+          default_amount: data.payload.nominal_default,
+          annual_interest_rate: data.payload.bunga_per_tahun,
+        },
+      );
+      return mapSavingsAccount(response.data.data);
+    } catch (error) {
+      handleApiError(error);
+    }
+  });
+
+export const updateRekeningSimpanan = createServerFn({ method: "POST" })
+  .validator(
+    (data: {
+      id: number;
+      payload: {
+        nominal_default: number;
+        bunga_per_tahun: number;
+      };
+    }) => data,
+  )
+  .handler(async ({ data }) => {
+    try {
+      const response = await api.put<RekeningSimpananMutationResponse>(
+        `/savings-accounts/${data.id}`,
+        {
+          default_amount: data.payload.nominal_default,
+          annual_interest_rate: data.payload.bunga_per_tahun,
+        },
+      );
+      return mapSavingsAccount(response.data.data);
+    } catch (error) {
+      handleApiError(error);
+    }
+  });
+
+export const deleteRekeningSimpanan = createServerFn({ method: "POST" })
+  .validator((data: { id: number }) => data)
+  .handler(async ({ data }) => {
+    try {
+      const response = await api.delete(`/savings-accounts/${data.id}`);
+      return response.data;
+    } catch (error) {
+      handleApiError(error);
+    }
+  });

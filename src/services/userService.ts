@@ -2,121 +2,40 @@ import { createServerFn } from "@tanstack/react-start";
 import { api } from "./api";
 import { handleApiError } from "./errorService";
 
-type ApiListResponse<T> = {
-  status: string;
-  message: string;
-  data: Array<T>;
-  meta?: {
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-  };
-};
-
-type ApiRecordResponse<T> = {
-  status: string;
-  message: string;
-  data: T;
-};
-
-type BackendUser = {
-  id: number;
-  email: string;
-  photo_profile?: string | null;
-};
-
-type BackendRole = {
-  id: number;
-  name: string;
-};
-
-export type UserFormErrors = Partial<Record<string, Array<string>>> | null;
-
-export type CreateUserPayload = {
-  anggota_id: number;
-  role_id: number;
-};
-
-export type UpdateUserPayload = {
-  role_id: number;
-};
-
-type BackendAnggota = {
-  id: number;
-  nama: string;
-  email: string;
-  photo_profile: string | null;
-  user?: BackendUser | null;
-  role?: BackendRole | null;
-};
-
 export type UserRecord = {
   id: number;
+  userId: number;
+  anggotaId: number;
+  nama: string;
   name: string;
   username: string;
   email: string;
-  peran?: string | null;
-  profile_image?: string | null;
-  role?: { id: number; name: string } | null;
+  avatar: string | null;
+  profile_image: string | null;
+  roleId: number;
+  peran: string;
+  role: {
+    id: number;
+    name: string;
+  } | null;
 };
 
-const mapUser = (anggota: BackendAnggota): UserRecord => ({
-  id: anggota.id,
-  name: anggota.nama,
-  email: anggota.email,
-  username: anggota.user?.email
-    ? anggota.user.email.split("@")[0]
-    : anggota.email.split("@")[0],
-  peran: anggota.role?.name ?? null,
-  profile_image: anggota.photo_profile ?? anggota.user?.photo_profile ?? null,
-  role: anggota.role ? { id: anggota.role.id, name: anggota.role.name } : null,
-});
-
-const cleanParams = (params: {
-  page?: number;
-  per_page?: number;
-  search?: string;
-}) => {
-  const result: Record<string, unknown> = {};
-  if (params.page != null) result.page = params.page;
-  if (params.per_page != null) result.per_page = params.per_page;
-  if (params.search != null && params.search !== "")
-    result.search = params.search;
-  return result;
+type BackendUserRecord = {
+  id: number;
+  name: string;
+  email: string;
+  profile_photo: string | null;
+  access_status: "active" | "inactive";
+  user: {
+    id: number;
+    email: string;
+    profile_photo: string | null;
+  } | null;
+  role: {
+    id: number;
+    name: string;
+  } | null;
 };
-
-export const getUsers = createServerFn({ method: "GET" })
-  .validator(
-    (data: {
-      params?: { page?: number; per_page?: number; search?: string };
-    }) => data,
-  )
-  .handler(async ({ data }) => {
-    try {
-      const response = await api.get<ApiListResponse<BackendAnggota>>("/user", {
-        params: cleanParams(data.params ?? {}),
-      });
-
-      const payload = response.data;
-      const meta = payload.meta ?? {
-        current_page: 1,
-        last_page: 1,
-        per_page: 10,
-        total: payload.data.length,
-      };
-
-      return {
-        current_page: meta.current_page,
-        last_page: meta.last_page,
-        per_page: meta.per_page,
-        total: meta.total,
-        data: payload.data.map(mapUser),
-      };
-    } catch (err) {
-      handleApiError(err);
-    }
-  });
 
 export type UserParams = {
   page?: number;
@@ -124,31 +43,103 @@ export type UserParams = {
   search?: string;
 };
 
-export const createUser = createServerFn({ method: "POST" })
-  .validator((data: { payload: CreateUserPayload }) => data)
+export type UserListResponse = {
+  data: Array<UserRecord>;
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+};
+
+type UserListApiResponse = {
+  status: string;
+  message: string;
+  data: Array<BackendUserRecord>;
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+};
+
+type UserMutationResponse = {
+  status: string;
+  message: string;
+  data: BackendUserRecord;
+};
+
+export type UserFormErrors = Partial<Record<string, Array<string>>> | null;
+
+function mapUserRecord(row: BackendUserRecord): UserRecord {
+  const avatar = row.profile_photo ?? row.user?.profile_photo ?? null;
+  return {
+    id: row.id,
+    userId: row.user?.id ?? row.id,
+    anggotaId: row.id,
+    nama: row.name,
+    name: row.name,
+    username: row.email,
+    email: row.email,
+    avatar,
+    profile_image: avatar,
+    roleId: row.role?.id ?? 0,
+    peran: row.role?.name ?? "",
+    role: row.role ?? null,
+  };
+}
+
+export const getUserList = createServerFn({ method: "GET" })
+  .validator((data?: { params?: UserParams }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.post<ApiRecordResponse<BackendAnggota>>(
-        "/user",
-        data.payload,
-      );
-      return mapUser(response.data.data);
-    } catch (err) {
-      handleApiError(err);
+      const response = await api.get<UserListApiResponse>("/users", {
+        params: data?.params,
+      });
+
+      return {
+        data: response.data.data.map(mapUserRecord),
+        current_page: response.data.meta.current_page,
+        last_page: response.data.meta.last_page,
+        per_page: response.data.meta.per_page,
+        total: response.data.meta.total,
+      } satisfies UserListResponse;
+    } catch (error) {
+      handleApiError(error);
+    }
+  });
+
+export const getUsers = getUserList;
+
+export const createUser = createServerFn({ method: "POST" })
+  .validator(
+    (data: { payload: { anggota_id: number; role_id: number } }) => data,
+  )
+  .handler(async ({ data }) => {
+    try {
+      const response = await api.post<UserMutationResponse>("/users", {
+        member_id: data.payload.anggota_id,
+        role_id: data.payload.role_id,
+      });
+      return mapUserRecord(response.data.data);
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
 export const updateUser = createServerFn({ method: "POST" })
-  .validator((data: { id: number; payload: UpdateUserPayload }) => data)
+  .validator((data: { id: number; payload: { role_id: number } }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.put<ApiRecordResponse<BackendAnggota>>(
-        `/user/${data.id}`,
-        data.payload,
+      const response = await api.put<UserMutationResponse>(
+        `/users/${data.id}`,
+        {
+          role_id: data.payload.role_id,
+        },
       );
-      return mapUser(response.data.data);
-    } catch (err) {
-      handleApiError(err);
+      return mapUserRecord(response.data.data);
+    } catch (error) {
+      handleApiError(error);
     }
   });
 
@@ -156,18 +147,9 @@ export const deleteUser = createServerFn({ method: "POST" })
   .validator((data: { id: number }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.delete<{ status: string; message: string }>(
-        `/user/${data.id}`,
-      );
+      const response = await api.delete(`/users/${data.id}`);
       return response.data;
-    } catch (err) {
-      handleApiError(err);
+    } catch (error) {
+      handleApiError(error);
     }
   });
-
-export default {
-  getUsers,
-  createUser,
-  updateUser,
-  deleteUser,
-};

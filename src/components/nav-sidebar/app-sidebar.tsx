@@ -26,6 +26,7 @@ import {
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { idNavigation } from "@/locales";
 
 export function AppSidebar({
   pathname,
@@ -112,9 +113,9 @@ export function AppSidebar({
   const logout = async () => {
     try {
       await logoutServerFn();
-      toast.success("Logout berhasil!");
+      toast.success(idNavigation.userNav.logoutSuccess);
     } catch (err: any) {
-      const msg = err?.message || "Logout gagal. Coba lagi.";
+      const msg = err?.message || idNavigation.userNav.logoutError;
       toast.error(msg);
     }
     queryClient.removeQueries({
@@ -141,10 +142,10 @@ export function AppSidebar({
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-bold text-base">
-                  Dashboard Presensi
+                  {idNavigation.sidebar.headerLine1}
                 </span>
                 <span className="truncate font-bold text-base">
-                  KPRI Bina Sejahtera
+                  {idNavigation.sidebar.headerLine2}
                 </span>
               </div>
             </SidebarMenuButton>
@@ -286,7 +287,7 @@ export function AppSidebar({
             >
               <LogOut />
               <span className="group-data-[collapsible=icon]:hidden">
-                Log out
+                {idNavigation.sidebar.logoutLabel}
               </span>
             </SidebarMenuButton>
           </SidebarMenuItem>

@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { idSavingsAccount } from "@/locales";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -40,7 +41,7 @@ export function RekeningSimpananEditDialog({
 
   React.useEffect(() => {
     if (rekening && open) {
-      setBungaTahunan(rekening.bungaTahunan?.toString() ?? "");
+      setBungaTahunan(rekening.bungaTahunan.toString());
     }
   }, [rekening, open]);
 
@@ -80,16 +81,18 @@ export function RekeningSimpananEditDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Edit Rekening Simpanan
+              {idSavingsAccount.dialogs.editTitle}
             </DialogTitle>
             <DialogDescription>
-              Silakan Edit data rekening simpanan
+              {idSavingsAccount.dialogs.editDescription}
             </DialogDescription>
           </DialogHeader>
 
           <DialogBody className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label className="text-slate-600 font-medium">Anggota</Label>
+              <Label className="text-slate-600 font-medium">
+                {idSavingsAccount.dialogs.memberLabel}
+              </Label>
               <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
                 <p className="font-medium text-slate-900">
                   {rekening?.anggotaNama ?? "-"}
@@ -103,7 +106,7 @@ export function RekeningSimpananEditDialog({
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label className="text-slate-600 font-medium">
-                  Produk Simpanan
+                  {idSavingsAccount.dialogs.productLabel}
                 </Label>
                 <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3 h-full">
                   <p className="font-medium text-slate-900">
@@ -114,7 +117,7 @@ export function RekeningSimpananEditDialog({
 
               <div className="grid gap-2">
                 <Label className="text-slate-600 font-medium">
-                  Nomor Rekening
+                  {idSavingsAccount.dialogs.accountNumberLabel}
                 </Label>
                 <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3 h-full">
                   <p className="font-medium text-slate-900">
@@ -129,7 +132,7 @@ export function RekeningSimpananEditDialog({
                 htmlFor="bunga-edit"
                 className="text-slate-600 font-medium"
               >
-                Suku Bunga Tahunan (%)
+                {idSavingsAccount.dialogs.interestLabel}
               </Label>
               <Input
                 id="bunga-edit"
@@ -149,14 +152,14 @@ export function RekeningSimpananEditDialog({
               className="md:w-[50%] w-full h-12"
               onClick={() => handleOpenChange(false)}
             >
-              Batal
+              {idSavingsAccount.dialogs.cancel}
             </Button>
             <Button
               type="submit"
               className="md:w-[50%] w-full bg-slate-900 text-white hover:bg-slate-800 h-12"
               disabled={!isFormValid}
             >
-              Simpan
+              {idSavingsAccount.dialogs.save}
             </Button>
           </DialogFooter>
         </DialogForm>

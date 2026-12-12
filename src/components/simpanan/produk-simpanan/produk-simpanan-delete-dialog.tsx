@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { idSavingsProduct } from "@/locales";
 
 interface ProdukSimpananDeleteDialogProps {
   open: boolean;
@@ -32,11 +33,12 @@ export function ProdukSimpananDeleteDialog({
         <AlertDialogHeader>
           <div className="flex items-center gap-2 text-rose-600">
             <AlertTriangle className="h-5 w-5" />
-            <AlertDialogTitle>Hapus Data Produk Simpanan?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {idSavingsProduct.dialogs.deleteTitle}
+            </AlertDialogTitle>
           </div>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat
-            dibatalkan.
+            {idSavingsProduct.dialogs.deleteDescription}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -44,7 +46,7 @@ export function ProdukSimpananDeleteDialog({
             disabled={isDeleting}
             className="md:w-[50%] w-full bg-slate-900 text-white hover:text-white hover:bg-slate-800 h-12 cursor-pointer"
           >
-            Batal
+            {idSavingsProduct.dialogs.cancel}
           </AlertDialogCancel>
           <AlertDialogAction
             disabled={isDeleting}
@@ -57,10 +59,10 @@ export function ProdukSimpananDeleteDialog({
             {isDeleting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Menghapus...
+                {idSavingsProduct.dialogs.deleting}
               </>
             ) : (
-              "Ya, Hapus"
+              idSavingsProduct.dialogs.deleteConfirm
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

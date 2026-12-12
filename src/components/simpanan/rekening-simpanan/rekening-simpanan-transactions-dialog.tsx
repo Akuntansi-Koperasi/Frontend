@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
+import { idSavingsAccount } from "@/locales";
 import {
   Table,
   TableBody,
@@ -69,7 +70,7 @@ export function RekeningSimpananTransactionsDialog({
         <html>
           <head>
             <meta charset="utf-8" />
-            <title>Transaksi Rekening</title>
+            <title>${idSavingsAccount.dialogs.transactionsTitle}</title>
             <style>
               :root { color-scheme: light dark; }
               body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; padding: 18px; color: #0f172a }
@@ -89,7 +90,7 @@ export function RekeningSimpananTransactionsDialog({
           <body>
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
               <div>
-                <h1>Transaksi Rekening</h1>
+                <h1>${idSavingsAccount.dialogs.transactionsTitle}</h1>
                 <div class="muted">${nomorRekening ?? ""}</div>
               </div>
             </div>
@@ -97,12 +98,12 @@ export function RekeningSimpananTransactionsDialog({
               <table>
                 <thead>
                   <tr>
-                    <th class="col-date">Tanggal</th>
-                    <th class="col-jenis">Jenis Transaksi</th>
-                    <th>Keterangan</th>
-                    <th class="col-num right">Debit</th>
-                    <th class="col-num right">Kredit</th>
-                    <th class="col-num right">Saldo</th>
+                    <th class="col-date">${idSavingsAccount.transactionsDialog.date}</th>
+                    <th class="col-jenis">${idSavingsAccount.transactionsDialog.transactionType}</th>
+                    <th>${idSavingsAccount.transactionsDialog.description}</th>
+                    <th class="col-num right">${idSavingsAccount.transactionsDialog.debit}</th>
+                    <th class="col-num right">${idSavingsAccount.transactionsDialog.credit}</th>
+                    <th class="col-num right">${idSavingsAccount.transactionsDialog.balance}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -110,7 +111,7 @@ export function RekeningSimpananTransactionsDialog({
                 </tbody>
               </table>
             </div>
-            <div style="margin-top:18px; text-align:right; font-weight:700">Saldo Akhir: <span class="saldo">${finalSaldoDisplay}</span></div>
+            <div style="margin-top:18px; text-align:right; font-weight:700">${idSavingsAccount.transactionsDialog.finalBalance}: <span class="saldo">${finalSaldoDisplay}</span></div>
           </body>
         </html>
       `;
@@ -130,7 +131,7 @@ export function RekeningSimpananTransactionsDialog({
       <DialogContent className="sm:max-w-[960px]">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-slate-900">
-            Transaksi Rekening
+            {idSavingsAccount.dialogs.transactionsTitle}
           </DialogTitle>
           <DialogDescription className="text-sm text-slate-600 mt-1">
             {nomorRekening ?? "-"}
@@ -142,22 +143,22 @@ export function RekeningSimpananTransactionsDialog({
             <TableHeader className="bg-slate-50">
               <TableRow className="hover:bg-slate-50">
                 <TableHead className="w-[110px] font-semibold text-slate-700">
-                  Tanggal
+                  {idSavingsAccount.transactionsDialog.date}
                 </TableHead>
                 <TableHead className="w-[140px] font-semibold text-slate-700">
-                  Jenis Transaksi
+                  {idSavingsAccount.transactionsDialog.transactionType}
                 </TableHead>
                 <TableHead className="font-semibold text-slate-700">
-                  Keterangan
+                  {idSavingsAccount.transactionsDialog.description}
                 </TableHead>
                 <TableHead className="w-[110px] text-right font-semibold text-slate-700">
-                  Debit
+                  {idSavingsAccount.transactionsDialog.debit}
                 </TableHead>
                 <TableHead className="w-[110px] text-right font-semibold text-slate-700">
-                  Kredit
+                  {idSavingsAccount.transactionsDialog.credit}
                 </TableHead>
                 <TableHead className="w-[110px] text-right font-semibold text-slate-700">
-                  Saldo
+                  {idSavingsAccount.transactionsDialog.balance}
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -194,7 +195,7 @@ export function RekeningSimpananTransactionsDialog({
                     colSpan={6}
                     className="h-24 text-center text-muted-foreground"
                   >
-                    Tidak ada transaksi.
+                    {idSavingsAccount.transactionsDialog.empty}
                   </TableCell>
                 </TableRow>
               )}
@@ -204,7 +205,7 @@ export function RekeningSimpananTransactionsDialog({
 
         <div className="flex items-center justify-end gap-4 px-6 py-4 border-t border-slate-200">
           <span className="text-lg font-semibold text-slate-700">
-            Saldo Akhir
+            {idSavingsAccount.transactionsDialog.finalBalance}
           </span>
           <span className="text-lg font-bold text-[#4F46E5]">
             {finalSaldoDisplay}
@@ -218,7 +219,7 @@ export function RekeningSimpananTransactionsDialog({
             className="md:w-[50%] w-full h-12 cursor-pointer"
             onClick={() => onOpenChange(false)}
           >
-            Tutup
+            {idSavingsAccount.dialogs.close}
           </Button>
           <Button
             type="button"
@@ -226,7 +227,7 @@ export function RekeningSimpananTransactionsDialog({
             onClick={handlePrint}
           >
             <Printer className="h-4 w-4 mr-2" />
-            Print
+            {idSavingsAccount.dialogs.printButton}
           </Button>
         </DialogFooter>
       </DialogContent>

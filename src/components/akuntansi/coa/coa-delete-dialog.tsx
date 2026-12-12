@@ -11,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { getLocaleDictionary } from "@/locales";
 
 interface CoaDeleteDialogProps {
   open: boolean;
@@ -25,6 +26,7 @@ export function CoaDeleteDialog({
   coa,
   onConfirm,
 }: CoaDeleteDialogProps) {
+  const { chartOfAccount, shared } = getLocaleDictionary();
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleConfirm = async (id: number) => {
@@ -45,13 +47,14 @@ export function CoaDeleteDialog({
         <AlertDialogHeader>
           <div className="flex items-center gap-2 text-rose-600">
             <AlertTriangle className="h-5 w-5" />
-            <AlertDialogTitle>Hapus Data COA?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {chartOfAccount.deleteDialog.title}
+            </AlertDialogTitle>
           </div>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus data ini? (COA yang sudah
-            digunakan di transaksi tidak bisa dihapus).
+            {chartOfAccount.deleteDialog.descriptionLine1}
             <br />
-            Tindakan ini tidak dapat dibatalkan.
+            {chartOfAccount.deleteDialog.descriptionLine2}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -60,7 +63,7 @@ export function CoaDeleteDialog({
             disabled={isDeleting}
             className="md:w-[50%] w-full bg-slate-900 text-white hover:text-white hover:bg-slate-800 h-12 cursor-pointer"
           >
-            Batal
+            {shared.actions.cancel}
           </AlertDialogCancel>
           <AlertDialogAction
             disabled={isDeleting}
@@ -73,10 +76,10 @@ export function CoaDeleteDialog({
             {isDeleting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Menghapus...
+                {shared.actions.deleting}
               </>
             ) : (
-              "Ya, Hapus"
+              chartOfAccount.deleteDialog.confirmButton
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

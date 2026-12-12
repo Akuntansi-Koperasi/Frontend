@@ -1,15 +1,17 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
   getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
 import { ProdukPinjamanAddDialog } from "./produk-pinjaman-add-dialog";
 import { ProdukPinjamanEditDialog } from "./produk-pinjaman-edit-dialog";
 import { ProdukPinjamanDeleteDialog } from "./produk-pinjaman-delete-dialog";
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
+
 import type { ProdukPinjamanRecord } from "./types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,6 +25,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { getLocaleDictionary } from "@/locales";
 
 interface ProdukPinjamanTableProps {
   data: Array<ProdukPinjamanRecord>;
@@ -64,6 +67,7 @@ export function ProdukPinjamanTable({
   editErrors,
   onEditClose,
 }: ProdukPinjamanTableProps) {
+  const { loanProduct, shared } = getLocaleDictionary();
   const hasRows = data.length > 0;
   const isInitialLoading = Boolean(isLoading) && !hasRows;
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -92,7 +96,9 @@ export function ProdukPinjamanTable({
     {
       accessorKey: "id",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">No.</div>
+        <div className="text-center font-semibold text-slate-900">
+          {shared.common.indexColumn}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="text-center font-medium text-muted-foreground">
@@ -108,7 +114,7 @@ export function ProdukPinjamanTable({
           className="p-0 hover:bg-transparent font-semibold text-slate-900 justify-start cursor-pointer"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Nama
+          {loanProduct.table.name}
           <ArrowUpDown className="ml-2 h-4 w-4 text-muted-foreground" />
         </Button>
       ),
@@ -119,7 +125,9 @@ export function ProdukPinjamanTable({
     {
       accessorKey: "jenis",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">Jenis</div>
+        <div className="text-center font-semibold text-slate-900">
+          {loanProduct.table.type}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="text-center font-medium text-slate-700">
@@ -131,7 +139,7 @@ export function ProdukPinjamanTable({
       accessorKey: "periode",
       header: () => (
         <div className="text-center font-semibold text-slate-900">
-          Periode Pinjaman
+          {loanProduct.table.period}
         </div>
       ),
       cell: ({ row }) => (
@@ -144,7 +152,7 @@ export function ProdukPinjamanTable({
       accessorKey: "bunga",
       header: () => (
         <div className="text-center font-semibold text-slate-900">
-          Suku Bunga
+          {loanProduct.table.interestRate}
         </div>
       ),
       cell: ({ row }) => (
@@ -161,7 +169,9 @@ export function ProdukPinjamanTable({
     {
       accessorKey: "keterangan",
       header: () => (
-        <div className="text-left font-semibold text-slate-900">Keterangan</div>
+        <div className="text-left font-semibold text-slate-900">
+          {loanProduct.table.description}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="text-slate-700">{row.original.keterangan}</div>
@@ -173,7 +183,9 @@ export function ProdukPinjamanTable({
     columns.push({
       id: "actions",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">Action</div>
+        <div className="text-center font-semibold text-slate-900">
+          {shared.common.actionsColumn}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="flex items-center gap-2 justify-center">
@@ -278,7 +290,7 @@ export function ProdukPinjamanTable({
                   >
                     <div className="flex items-center justify-center">
                       <div className="animate-pulse text-slate-500">
-                        Memuat...
+                        {shared.actions.loading}
                       </div>
                     </div>
                   </TableCell>
@@ -289,7 +301,7 @@ export function ProdukPinjamanTable({
                     colSpan={columns.length}
                     className="h-24 text-center"
                   >
-                    Tidak ada data
+                    {loanProduct.table.empty}
                   </TableCell>
                 </TableRow>
               )}

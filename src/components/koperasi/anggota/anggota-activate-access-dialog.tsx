@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import type { AnggotaRecord, RoleOption } from "./types";
 import { Button } from "@/components/ui/button";
+import { idMember } from "@/locales";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -79,19 +80,21 @@ export function AnggotaActivateAccessDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Aktifkan Akun Akses Anggota
+              {idMember.dialogs.activateTitle}
             </DialogTitle>
             <DialogDescription>
-              Silakan ubah data anggota{anggota ? `: ${anggota.nama}` : ""}
+              {idMember.dialogs.activateDescription(anggota?.nama)}
             </DialogDescription>
           </DialogHeader>
 
           <DialogBody className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label className="text-slate-600 font-medium">Peran*</Label>
+              <Label className="text-slate-600 font-medium">
+                {idMember.dialogs.roleLabel}
+              </Label>
               <Select value={roleId} onValueChange={(v) => setRoleId(v)}>
                 <SelectTrigger className="h-auto min-h-12 cursor-pointer w-full px-4 py-3">
-                  <SelectValue placeholder="Pilih Peran" />
+                  <SelectValue placeholder={idMember.dialogs.rolePlaceholder} />
                 </SelectTrigger>
                 <SelectContent>
                   {roleOptions.map((opt) => (
@@ -112,7 +115,7 @@ export function AnggotaActivateAccessDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
-              Batal
+              {idMember.dialogs.cancel}
             </Button>
             <Button
               type="submit"

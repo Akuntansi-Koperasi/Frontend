@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getLocaleDictionary } from "@/locales";
 
 interface CoaAddDialogProps {
   open: boolean;
@@ -40,6 +41,7 @@ export function CoaAddDialog({
   onAdd,
   kategoriOptions,
 }: CoaAddDialogProps) {
+  const { chartOfAccount, shared } = getLocaleDictionary();
   const [kode, setKode] = React.useState("");
   const [namaAkun, setNamaAkun] = React.useState("");
   const [kategoriId, setKategoriId] = React.useState<number | "">("");
@@ -92,22 +94,25 @@ export function CoaAddDialog({
       <DialogContent className="sm:max-w-[480px]">
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold">Tambah COA</DialogTitle>
-            <DialogDescription>Silakan tambah data COA</DialogDescription>
+            <DialogTitle className="text-2xl font-bold">
+              {chartOfAccount.addDialog.title}
+            </DialogTitle>
+            <DialogDescription>
+              {chartOfAccount.addDialog.description}
+            </DialogDescription>
           </DialogHeader>
 
           <DialogBody className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="kode-akun" className="text-slate-600 font-medium">
-                Kode Akun{" "}
+                {chartOfAccount.addDialog.codeLabel}{" "}
                 <span className="text-slate-400 font-normal">
-                  * jika dikosongkan akan tergenerate otomatis
+                  {chartOfAccount.addDialog.codeHint}
                 </span>
               </Label>
               <Input
                 id="kode-akun"
                 type="text"
-                placeholder=""
                 value={kode}
                 onChange={(e) => setKode(e.target.value)}
                 className="h-auto min-h-12 w-full px-4 py-3"
@@ -116,12 +121,12 @@ export function CoaAddDialog({
 
             <div className="grid gap-2">
               <Label htmlFor="nama-akun" className="text-slate-600 font-medium">
-                Nama Akun <span className="text-red-500">*</span>
+                {chartOfAccount.addDialog.nameLabel}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="nama-akun"
                 type="text"
-                placeholder=""
                 value={namaAkun}
                 onChange={(e) => setNamaAkun(e.target.value)}
                 className="h-auto min-h-12 w-full px-4 py-3"
@@ -130,7 +135,8 @@ export function CoaAddDialog({
 
             <div className="grid gap-2">
               <Label htmlFor="kategori" className="text-slate-600 font-medium">
-                Kategori <span className="text-red-500">*</span>
+                {chartOfAccount.addDialog.categoryLabel}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Select
                 value={kategoriId !== "" ? String(kategoriId) : ""}
@@ -140,7 +146,9 @@ export function CoaAddDialog({
                   id="kategori"
                   className="h-auto min-h-12 cursor-pointer w-full px-4 py-3"
                 >
-                  <SelectValue placeholder="Pilih kategori" />
+                  <SelectValue
+                    placeholder={chartOfAccount.addDialog.categoryPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {kategoriOptions?.map((opt) => (
@@ -157,12 +165,12 @@ export function CoaAddDialog({
                 htmlFor="keterangan"
                 className="text-slate-600 font-medium"
               >
-                Keterangan
+                {chartOfAccount.addDialog.descriptionLabel}
               </Label>
               <Input
                 id="keterangan"
                 type="text"
-                placeholder="Tambahkan keterangan akun..."
+                placeholder={chartOfAccount.addDialog.descriptionPlaceholder}
                 value={keterangan}
                 onChange={(e) => setKeterangan(e.target.value)}
                 className="h-auto min-h-12 w-full px-4 py-3"
@@ -178,7 +186,7 @@ export function CoaAddDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
-              Batal
+              {shared.actions.cancel}
             </Button>
             <Button
               type="submit"
@@ -186,7 +194,7 @@ export function CoaAddDialog({
               disabled={isLoading || !isFormValid}
             >
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Simpan
+              {shared.actions.save}
             </Button>
           </DialogFooter>
         </DialogForm>

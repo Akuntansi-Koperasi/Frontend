@@ -5,24 +5,30 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
+import { getLocaleDictionary } from "@/locales";
 
 export const Route = createFileRoute("/_auth/dashboard")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
+  const { shared } = getLocaleDictionary();
   return (
     <div className="m-10 gap-4 flex flex-col">
       <div className="flex gap-4">
-        <Button>Tes Button</Button>
-        <Button variant={"destructive"}>Tes Button</Button>
-        <Button variant={"outline"}>Tes Button</Button>
-        <Button variant={"secondary"}>Tes Button</Button>
-        <Button variant={"ghost"}>Tes Button</Button>
-        <Button variant={"link"}>Tes Button</Button>
-        <Button variant={"green"}>Tes Button</Button>
-        <Button variant={"purple"}>Tes Button</Button>
-        <Button variant={"orange"}>Tes Button</Button>
+        <Button>{shared.pages.dashboard.testButton}</Button>
+        <Button variant={"destructive"}>
+          {shared.pages.dashboard.testButton}
+        </Button>
+        <Button variant={"outline"}>{shared.pages.dashboard.testButton}</Button>
+        <Button variant={"secondary"}>
+          {shared.pages.dashboard.testButton}
+        </Button>
+        <Button variant={"ghost"}>{shared.pages.dashboard.testButton}</Button>
+        <Button variant={"link"}>{shared.pages.dashboard.testButton}</Button>
+        <Button variant={"green"}>{shared.pages.dashboard.testButton}</Button>
+        <Button variant={"purple"}>{shared.pages.dashboard.testButton}</Button>
+        <Button variant={"orange"}>{shared.pages.dashboard.testButton}</Button>
       </div>
       <div className="flex gap-4">
         <Checkbox></Checkbox>
@@ -34,16 +40,18 @@ function RouteComponent() {
       </div>
       <Switch />
       <div className="flex gap-4">
-        <Badge>Hello</Badge>
-        <Badge variant={"secondary"}>Hello</Badge>
-        <Badge variant={"destructive"}>Hello</Badge>
-        <Badge variant={"outline"}>Hello</Badge>
-        <Badge variant={"ghost"}>Hello</Badge>
-        <Badge variant={"link"}>Hello</Badge>
-        <Badge variant={"green"}>Hello</Badge>
-        <Badge variant={"blue"}>Hello</Badge>
-        <Badge variant={"orange"}>Hello</Badge>
-        <Badge variant={"purple"}>Hello</Badge>
+        <Badge>{shared.pages.dashboard.testBadge}</Badge>
+        <Badge variant={"secondary"}>{shared.pages.dashboard.testBadge}</Badge>
+        <Badge variant={"destructive"}>
+          {shared.pages.dashboard.testBadge}
+        </Badge>
+        <Badge variant={"outline"}>{shared.pages.dashboard.testBadge}</Badge>
+        <Badge variant={"ghost"}>{shared.pages.dashboard.testBadge}</Badge>
+        <Badge variant={"link"}>{shared.pages.dashboard.testBadge}</Badge>
+        <Badge variant={"green"}>{shared.pages.dashboard.testBadge}</Badge>
+        <Badge variant={"blue"}>{shared.pages.dashboard.testBadge}</Badge>
+        <Badge variant={"orange"}>{shared.pages.dashboard.testBadge}</Badge>
+        <Badge variant={"purple"}>{shared.pages.dashboard.testBadge}</Badge>
       </div>
       <div className="max-w-sm">
         <SearchBar />

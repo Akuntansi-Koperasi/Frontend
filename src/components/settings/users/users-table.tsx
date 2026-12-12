@@ -1,17 +1,20 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 // parent handles queryClient and mutations
 import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
 import { UserDeleteDialog } from "./user-delete-dialog";
 import { UserEditDialog } from "./user-edit-dialog";
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
+
 import type { UserFormErrors, UserRecord } from "@/services/userService";
 import type { RoleOption } from "@/services/roleService";
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { idUser } from "@/locales";
 
 import {
   Table,
@@ -82,7 +85,7 @@ export function UsersTable({
   const columns: Array<ColumnDef<UserRecord>> = [
     {
       id: "index",
-      header: "No.",
+      header: idUser.table.indexHeader,
       cell: ({ row }) => {
         const index =
           row.index + 1 + pagination.pageIndex * pagination.pageSize;
@@ -99,7 +102,7 @@ export function UsersTable({
           className="p-0 hover:bg-transparent font-bold text-slate-900 justify-start cursor-pointer"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Anggota
+          {idUser.table.nameHeader}
           <ArrowUpDown className="ml-2 h-4 w-4 text-muted-foreground" />
         </Button>
       ),
@@ -124,7 +127,7 @@ export function UsersTable({
     },
     {
       accessorKey: "peran",
-      header: "Peran",
+      header: idUser.table.roleHeader,
       cell: ({ row }) => {
         const peran = row.original.peran || "-";
 
@@ -140,7 +143,7 @@ export function UsersTable({
     },
     {
       id: "actions",
-      header: "Action",
+      header: idUser.table.actionsHeader,
       cell: ({ row }) => (
         <div className="flex items-center gap-2 justify-center">
           {canManage ? (
@@ -237,7 +240,7 @@ export function UsersTable({
                       colSpan={columns.length}
                       className="h-24 text-center"
                     >
-                      Tidak ada user ditemukan.
+                      {idUser.table.empty}
                     </TableCell>
                   </TableRow>
                 )}

@@ -11,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { idMember } from "@/locales";
 
 interface AnggotaDeleteDialogProps {
   open: boolean;
@@ -45,13 +46,12 @@ export function AnggotaDeleteDialog({
         <AlertDialogHeader>
           <div className="flex items-center gap-2 text-rose-600">
             <AlertTriangle className="h-5 w-5" />
-            <AlertDialogTitle>Hapus data anggota?</AlertDialogTitle>
+            <AlertDialogTitle>{idMember.dialogs.deleteTitle}</AlertDialogTitle>
           </div>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus data anggota{" "}
-            <b>{anggota?.nama}</b>?
+            {idMember.dialogs.deleteDescription(anggota?.nama)}
             <br />
-            Tindakan ini tidak dapat dibatalkan.
+            {idMember.dialogs.deleteWarning}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -59,7 +59,7 @@ export function AnggotaDeleteDialog({
             disabled={isDeleting}
             className="md:w-[50%] w-full bg-slate-900 text-white hover:text-white hover:bg-slate-800 h-12 cursor-pointer"
           >
-            Batal
+            {idMember.dialogs.cancel}
           </AlertDialogCancel>
           <AlertDialogAction
             className="bg-rose-600 hover:bg-rose-700 md:w-[50%] w-full h-12 cursor-pointer"
@@ -72,10 +72,10 @@ export function AnggotaDeleteDialog({
             {isDeleting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Menghapus...
+                {idMember.dialogs.deleting}
               </>
             ) : (
-              "Ya, Hapus"
+              idMember.dialogs.deleteConfirm
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

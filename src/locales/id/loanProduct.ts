@@ -1,0 +1,60 @@
+// Teks presentasi modul Produk Pinjaman dalam Bahasa Indonesia
+// prettier-ignore
+export const idLoanProduct = {
+  page: {
+    title: "Manajemen Produk Pinjaman",
+    description: "Kelola produk pinjaman",
+    actionLabel: "Tambah Produk",
+    searchPlaceholder: "Cari produk pinjaman...",
+  },
+  table: {
+    name: "Nama",
+    type: "Jenis",
+    period: "Periode Pinjaman",
+    interestRate: "Suku Bunga",
+    description: "Keterangan",
+    empty: "Tidak ada data",
+  },
+  addDialog: {
+    title: "Tambah Produk Pinjaman",
+    description: "Silakan masukkan data produk pinjaman baru",
+    nameLabel: "Nama *",
+    namePlaceholder: "Masukkan Nama",
+    typeLabel: "Jenis Pinjaman *",
+    typePlaceholder: "Pilih Jenis Pinjaman",
+    periodLabel: "Jenis Periode Pinjaman *",
+    periodPlaceholder: "Pilih Periode Pinjaman",
+    interestLabel: "Suku Bunga Tahunan (%) *",
+    interestPlaceholder: "Bunga dalam persen",
+    descriptionLabel: "Keterangan",
+    descriptionPlaceholder: "Tambahkan keterangan produk pinjaman...",
+  },
+  editDialog: {
+    title: "Edit Produk Pinjaman",
+    description: "Silakan ubah data produk pinjaman",
+    nameLabel: "Nama *",
+    namePlaceholder: "Masukkan Nama",
+    typeLabel: "Jenis Pinjaman *",
+    typePlaceholder: "Pilih Jenis Pinjaman",
+    periodLabel: "Jenis Periode Pinjaman *",
+    periodPlaceholder: "Pilih Periode Pinjaman",
+    interestLabel: "Suku Bunga Tahunan (%) *",
+    descriptionLabel: "Keterangan",
+  },
+  deleteDialog: {
+    title: "Hapus Data Produk Pinjaman?",
+    description: "Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.",
+    confirmButton: "Ya, Hapus",
+  },
+  validation: {
+    requiredFields: "Semua field wajib harus diisi",
+  },
+  toasts: {
+    createSuccess: "Produk pinjaman berhasil ditambahkan",
+    createError: "Gagal menambahkan produk pinjaman",
+    updateSuccess: "Produk pinjaman berhasil diperbarui",
+    updateError: "Gagal memperbarui produk pinjaman",
+    deleteSuccess: "Produk pinjaman berhasil dihapus",
+    deleteError: "Gagal menghapus produk pinjaman",
+  },
+};

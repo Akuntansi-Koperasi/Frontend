@@ -18,6 +18,7 @@ import {
   updateRolePermissions,
 } from "@/services/rolePermissionService";
 import { getRoleDropdown } from "@/services/roleService";
+import { idRole } from "@/locales";
 
 const permissionsSearchSchema = z.object({
   page: z.number().int().positive().catch(1),
@@ -38,7 +39,7 @@ function RouteComponent() {
   const [roleName, setRoleName] = useState<string | null>(null);
 
   const { canManage, canDelete } = useMemo(
-    () => getPermissionAccess("peran"),
+    () => getPermissionAccess("roles"),
     [],
   );
 
@@ -83,7 +84,10 @@ function RouteComponent() {
       const items = allPermissionsQuery.data;
       const map = new Map<string, string>();
       items.forEach((p) => map.set(p.class, p.menu));
-      return Array.from(map.entries()).map(([key, label]) => ({ key, label }));
+      return Array.from(map.entries()).map(([key, label]) => ({
+        key,
+        label: idRole.menus[key] ?? label,
+      }));
     }
 
     if (
@@ -94,7 +98,10 @@ function RouteComponent() {
       const items = rolePermissionsQuery.data.permissions;
       const map = new Map<string, string>();
       items.forEach((p) => map.set(p.class, p.menu));
-      return Array.from(map.entries()).map(([key, label]) => ({ key, label }));
+      return Array.from(map.entries()).map(([key, label]) => ({
+        key,
+        label: idRole.menus[key] ?? label,
+      }));
     }
 
     return [];
@@ -104,7 +111,7 @@ function RouteComponent() {
     const perms = rolePermissionsQuery.data?.permissions ?? [];
     if (perms.length > 0 || masterMenus.length > 0) {
       const nextLevels: Record<string, PermissionLevel> = Object.fromEntries(
-        masterMenus.map((m) => [m.key, "tanpa_akses"] as const),
+        masterMenus.map((m) => [m.key, "no_access"] as const),
       );
       perms.forEach((p) => {
         if (
@@ -217,22 +224,22 @@ function RouteComponent() {
   const handleSave = async (): Promise<boolean> => {
     if (!canManage) return false;
     const payload = Object.entries(levels)
-      .filter(([, level]) => level !== "tanpa_akses")
+      .filter(([, level]) => level !== "no_access")
       .map(([cls, level]) => ({ class: cls, level }));
     try {
       await updateMutation.mutateAsync({ roleId, permissions: payload });
-      toast.success("Hak akses peran berhasil diperbarui");
+      toast.success(idRole.toasts.permissionsUpdateSuccess);
       return true;
     } catch (err) {
       const apiErrors = normalizeApiErrors(
         err,
-        "Gagal menyimpan hak akses peran",
+        idRole.toasts.permissionsSaveError,
       );
       const error = err as { message?: string };
       const toastMessage =
         error.message ??
         apiErrors.general?.[0] ??
-        "Gagal memperbarui hak akses peran";
+        idRole.toasts.permissionsUpdateError;
       toast.error(toastMessage);
       return false;
     }
@@ -245,14 +252,14 @@ function RouteComponent() {
     return (
       <>
         <HeaderComp
-          title="Hak Akses Peran"
-          description="Kelola hak akses peran"
+          title={idRole.permissionsPage.title}
+          description={idRole.permissionsPage.description}
           icon={<Save />}
-          actionLabel="Simpan Hak Akses Peran"
+          actionLabel={idRole.permissionsPage.actionLabel}
           onAction={handleSave}
         />
         <SearchBar
-          placeholder="Cari menu..."
+          placeholder={idRole.permissionsPage.searchPlaceholder}
           className="mb-4"
           value={searchQuery ?? ""}
           onChange={(event) => handleSearchChange(event.target.value)}
@@ -265,22 +272,22 @@ function RouteComponent() {
   return (
     <>
       <HeaderComp
-        title={`Hak Akses Peran ${roleName}`}
-        description="Kelola hak akses peran"
+        title={idRole.permissionsPage.titleWithName(roleName ?? "")}
+        description={idRole.permissionsPage.description}
         icon={<Save />}
-        actionLabel="Simpan Hak Akses Peran"
+        actionLabel={idRole.permissionsPage.actionLabel}
         onAction={handleSave}
       />
 
       <SearchBar
-        placeholder="Cari menu..."
+        placeholder={idRole.permissionsPage.searchPlaceholder}
         className="mb-4"
         value={searchQuery ?? ""}
         onChange={(event) => handleSearchChange(event.target.value)}
       />
 
       <PermissionsTable
-        roleName={roleName ?? `Peran #${roleId}`}
+        roleName={roleName ?? idRole.permissionsPage.fallbackRoleName(roleId)}
         menus={paginated}
         totalMenus={masterMenus.length}
         levels={levels}

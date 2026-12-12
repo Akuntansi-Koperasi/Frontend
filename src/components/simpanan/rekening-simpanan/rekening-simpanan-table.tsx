@@ -1,10 +1,10 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
   getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 import { Eye, Pencil, Trash2 } from "lucide-react";
 
 import { MOCK_REKENING_TRANSACTIONS } from "./types";
@@ -12,11 +12,13 @@ import { RekeningSimpananAddDialog } from "./rekening-simpanan-add-dialog";
 import { RekeningSimpananDeleteDialog } from "./rekening-simpanan-delete-dialog";
 import { RekeningSimpananEditDialog } from "./rekening-simpanan-edit-dialog";
 import { RekeningSimpananTransactionsDialog } from "./rekening-simpanan-transactions-dialog";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
 
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import type { RekeningSimpananRecord, RekeningTransaction } from "./types";
 
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { idSavingsAccount } from "@/locales";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -141,7 +143,9 @@ export function RekeningSimpananTable({
     {
       id: "index",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">No.</div>
+        <div className="text-center font-semibold text-slate-900">
+          {idSavingsAccount.table.indexHeader}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="text-center font-medium text-muted-foreground">
@@ -151,7 +155,11 @@ export function RekeningSimpananTable({
     },
     {
       id: "anggota",
-      header: () => <div className="font-semibold text-slate-900">Anggota</div>,
+      header: () => (
+        <div className="font-semibold text-slate-900">
+          {idSavingsAccount.table.memberHeader}
+        </div>
+      ),
       cell: ({ row }) => {
         const rekening = row.original;
         const fallback = rekening.anggotaNama
@@ -188,7 +196,11 @@ export function RekeningSimpananTable({
     },
     {
       accessorKey: "produk",
-      header: () => <div className="font-semibold text-slate-900">Produk</div>,
+      header: () => (
+        <div className="font-semibold text-slate-900">
+          {idSavingsAccount.table.productHeader}
+        </div>
+      ),
       accessorFn: (row) => row.produkNama,
       cell: ({ row }) => (
         <div className="font-medium text-slate-700">
@@ -200,7 +212,7 @@ export function RekeningSimpananTable({
       accessorKey: "nomorRekening",
       header: () => (
         <div className="text-center font-semibold text-slate-900">
-          No. Rekening
+          {idSavingsAccount.table.accountNumberHeader}
         </div>
       ),
       cell: ({ row }) => (
@@ -212,7 +224,9 @@ export function RekeningSimpananTable({
     {
       accessorKey: "saldo",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">Saldo</div>
+        <div className="text-center font-semibold text-slate-900">
+          {idSavingsAccount.table.balanceHeader}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="text-center font-medium text-slate-700">
@@ -223,7 +237,9 @@ export function RekeningSimpananTable({
     {
       id: "actions",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">Action</div>
+        <div className="text-center font-semibold text-slate-900">
+          {idSavingsAccount.table.actionsHeader}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="flex items-center gap-2 justify-center">
@@ -349,7 +365,7 @@ export function RekeningSimpananTable({
                       colSpan={columns.length}
                       className="h-24 text-center text-muted-foreground"
                     >
-                      Tidak ada data
+                      {idSavingsAccount.table.empty}
                     </TableCell>
                   </TableRow>
                 )}

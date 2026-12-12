@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { idShared } from "@/locales";
 import {
   Select,
   SelectContent,
@@ -103,12 +104,14 @@ export function DataTablePagination({
           onValueChange={(value) => onPageSizeChange(Number(value))}
         >
           <SelectTrigger className="h-8 md:w-27.5 w-auto bg-slate-100 border-none cursor-pointer">
-            <SelectValue placeholder={`${pageSize} / Page`} />
+            <SelectValue
+              placeholder={idShared.pagination.perPageOption(pageSize)}
+            />
           </SelectTrigger>
           <SelectContent side="top">
             {pageSizeOptions.map((size) => (
               <SelectItem key={size} value={`${size}`}>
-                {size} / Page
+                {idShared.pagination.perPageOption(size)}
               </SelectItem>
             ))}
           </SelectContent>

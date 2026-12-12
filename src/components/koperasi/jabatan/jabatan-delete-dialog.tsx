@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { idPosition } from "@/locales";
 
 interface JabatanDeleteDialogProps {
   open: boolean;
@@ -34,11 +35,13 @@ export function JabatanDeleteDialog({
         <AlertDialogHeader>
           <div className="flex items-center gap-2 text-rose-600">
             <AlertTriangle className="h-5 w-5" />
-            <AlertDialogTitle>Hapus data jabatan?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {idPosition.dialogs.deleteTitle}
+            </AlertDialogTitle>
           </div>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat
-            dibatalkan.
+            {idPosition.dialogs.deleteDesc(jabatan?.nama)}{" "}
+            {idPosition.dialogs.deleteWarning}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -46,7 +49,7 @@ export function JabatanDeleteDialog({
             disabled={isDeleting}
             className="md:w-[50%] w-full bg-slate-900 text-white hover:text-white hover:bg-slate-800 h-12 cursor-pointer"
           >
-            Batal
+            {idPosition.dialogs.cancel}
           </AlertDialogCancel>
           <AlertDialogAction
             className="bg-rose-600 hover:bg-rose-700 md:w-[50%] w-full h-12 cursor-pointer"
@@ -59,10 +62,10 @@ export function JabatanDeleteDialog({
             {isDeleting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Menghapus...
+                {idPosition.dialogs.deleting}
               </>
             ) : (
-              "Ya, Hapus"
+              idPosition.dialogs.deleteConfirm
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

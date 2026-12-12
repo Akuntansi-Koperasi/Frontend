@@ -18,6 +18,7 @@ import {
   updateCoa,
 } from "@/services/coaService";
 import { getPermissionAccess } from "@/services/permissionService";
+import { idChartOfAccount } from "@/locales";
 
 const coaSearchSchema = z.object({
   page: z.number().int().positive().catch(1),
@@ -35,7 +36,7 @@ function RouteComponent() {
   const search = Route.useSearch();
   const queryClient = useQueryClient();
   const { canView, canManage, canDelete } = React.useMemo(
-    () => getPermissionAccess("coa"),
+    () => getPermissionAccess("chart_of_accounts"),
     [],
   );
 
@@ -116,11 +117,11 @@ function RouteComponent() {
   }) => {
     try {
       await createMutation.mutateAsync({ payload });
-      toast.success("COA berhasil ditambahkan");
+      toast.success(idChartOfAccount.toasts.createSuccess);
       setAddOpen(false);
       return true;
     } catch (err: any) {
-      toast.error(err?.message ?? "Gagal menambahkan COA");
+      toast.error(err?.message ?? idChartOfAccount.toasts.createError);
       return false;
     }
   };
@@ -134,10 +135,10 @@ function RouteComponent() {
   }) => {
     try {
       await updateMutation.mutateAsync({ id: payload.id, payload });
-      toast.success("COA berhasil diperbarui");
+      toast.success(idChartOfAccount.toasts.updateSuccess);
       return true;
     } catch (err: any) {
-      toast.error(err?.message ?? "Gagal memperbarui COA");
+      toast.error(err?.message ?? idChartOfAccount.toasts.updateError);
       return false;
     }
   };
@@ -145,10 +146,10 @@ function RouteComponent() {
   const handleDelete = async (id: number) => {
     try {
       await deleteMutation.mutateAsync({ id });
-      toast.success("COA berhasil dihapus");
+      toast.success(idChartOfAccount.toasts.deleteSuccess);
       return true;
     } catch (err: any) {
-      toast.error(err?.message ?? "Gagal menghapus COA");
+      toast.error(err?.message ?? idChartOfAccount.toasts.deleteError);
       return false;
     }
   };
@@ -172,15 +173,15 @@ function RouteComponent() {
   return (
     <>
       <HeaderComp
-        title="Chart of Accounts"
-        description="Kelola Chart of Accounts"
+        title={idChartOfAccount.page.title}
+        description={idChartOfAccount.page.description}
         icon={<Plus />}
-        actionLabel={canManage ? "Tambah COA" : undefined}
+        actionLabel={canManage ? idChartOfAccount.page.actionLabel : undefined}
         onAction={canManage ? () => setAddOpen(true) : undefined}
       />
 
       <SearchBar
-        placeholder="Cari COA..."
+        placeholder={idChartOfAccount.page.searchPlaceholder}
         className="mb-4"
         value={search.search ?? ""}
         onChange={(event) => handleSearchChange(event.target.value)}

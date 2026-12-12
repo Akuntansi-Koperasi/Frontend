@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { AlertCircle, Loader2 } from "lucide-react";
@@ -6,6 +5,7 @@ import { GoogleLogin } from "@react-oauth/google";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
+import type * as React from "react";
 import { login, loginWithGoogle } from "@/services/authService";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import {
   FieldSeparator,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { idAuth } from "@/locales";
 
 export function LoginForm({
   className,
@@ -53,13 +54,13 @@ export function LoginForm({
 
     try {
       await loginFn({ data: { email, password } });
-      toast.success("Login berhasil!");
+      toast.success(idAuth.login.toasts.loginSuccess);
       handleAuthSuccess();
     } catch (err: any) {
       const msg =
         err?.response?.data?.message ||
         err?.message ||
-        "Login gagal. Cek email/password.";
+        idAuth.login.toasts.loginFailed;
       setError(msg);
       toast.error(msg);
     } finally {
@@ -71,8 +72,8 @@ export function LoginForm({
     const idToken = credentialResponse.credential;
 
     if (!idToken) {
-      setError("Gagal menerima token dari Google");
-      toast.error("Gagal menerima token dari Google");
+      setError(idAuth.login.toasts.googleTokenMissing);
+      toast.error(idAuth.login.toasts.googleTokenMissing);
       return;
     }
 
@@ -81,11 +82,13 @@ export function LoginForm({
 
     try {
       await loginWithGoogleFn({ data: { id_token: idToken } });
-      toast.success("Login Google berhasil!");
+      toast.success(idAuth.login.toasts.googleLoginSuccess);
       handleAuthSuccess();
     } catch (err: any) {
       const msg =
-        err?.response?.data?.message || err?.message || "Login Google gagal.";
+        err?.response?.data?.message ||
+        err?.message ||
+        idAuth.login.toasts.googleLoginFailed;
       setError(msg);
       toast.error(msg);
     } finally {
@@ -111,9 +114,9 @@ export function LoginForm({
               />
             </div>
           </div>
-          <CardTitle className="text-2xl">Akuntansi Koperasi.</CardTitle>
+          <CardTitle className="text-2xl">{idAuth.login.title}</CardTitle>
           <CardDescription className="text-sm">
-            Silakan masukkan kredensial Anda untuk mengakses dashboard
+            {idAuth.login.description}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -130,12 +133,12 @@ export function LoginForm({
                   htmlFor="email"
                   className="text-muted-foreground font-bold"
                 >
-                  Email
+                  {idAuth.login.emailLabel}
                 </FieldLabel>
                 <Input
                   id="email"
                   type="email"
-                  placeholder="Masukkan Email"
+                  placeholder={idAuth.login.emailPlaceholder}
                   // required
                   className="p-5"
                   value={email}
@@ -149,13 +152,13 @@ export function LoginForm({
                     htmlFor="password"
                     className="text-muted-foreground font-bold"
                   >
-                    Password
+                    {idAuth.login.passwordLabel}
                   </FieldLabel>
                 </div>
                 <Input
                   id="password"
                   type="password"
-                  placeholder="Masukkan Password"
+                  placeholder={idAuth.login.passwordPlaceholder}
                   // required
                   className="p-5"
                   value={password}
@@ -163,7 +166,7 @@ export function LoginForm({
                   disabled={isLoading}
                 />
               </Field>
-              <FieldSeparator>Atau lanjutkan dengan</FieldSeparator>
+              <FieldSeparator>{idAuth.login.separator}</FieldSeparator>
               <Field>
                 <div className="relative w-full h-12">
                   <Button
@@ -174,18 +177,18 @@ export function LoginForm({
                   >
                     <img
                       src="/google.svg"
-                      alt="Google Logo"
+                      alt={idAuth.login.googleLogoAlt}
                       className="h-4 w-4 mr-2"
                     />
-                    Masuk Dengan Google
+                    {idAuth.login.googleButton}
                   </Button>
                   {/* Overlay untuk Google Login, karena pakai button biasa tidak bisa */}
                   <div className="absolute inset-0 z-10 opacity-0 overflow-hidden">
                     <GoogleLogin
                       onSuccess={handleGoogleSuccess}
                       onError={() => {
-                        setError("Gagal inisialisasi Google Login");
-                        toast.error("Google Login Failed");
+                        setError(idAuth.login.toasts.googleInitFailed);
+                        toast.error(idAuth.login.toasts.googleLoginFailed);
                       }}
                       useOneTap={false}
                       width="500"
@@ -202,10 +205,10 @@ export function LoginForm({
                   {isLoading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Memuat...
+                      {idAuth.login.loadingButton}
                     </>
                   ) : (
-                    "Masuk"
+                    idAuth.login.submitButton
                   )}
                 </Button>
               </Field>

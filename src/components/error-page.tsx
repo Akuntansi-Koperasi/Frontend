@@ -1,5 +1,6 @@
 import { AlertCircle, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { idShared } from "@/locales";
 
 interface ErrorPageProps {
   title?: string;
@@ -8,16 +9,15 @@ interface ErrorPageProps {
 }
 
 const ErrorPage = ({
-  title = "Terjadi Kesalahan",
+  title = idShared.errorPage.defaultTitle,
   error,
   reset,
 }: ErrorPageProps) => {
-  let errorMessage = "Terjadi kesalahan yang tidak diketahui.";
+  let errorMessage = idShared.errorPage.unknownError;
 
   if (error) {
     if (error.code === "ECONNABORTED" || error.message?.includes("timeout")) {
-      errorMessage =
-        "Koneksi internet lambat (Request Timeout). Silakan coba lagi.";
+      errorMessage = idShared.errorPage.timeoutError;
     } else if (error.response?.data?.message) {
       errorMessage = error.response.data.message;
     } else if (error.message) {
@@ -42,7 +42,7 @@ const ErrorPage = ({
           className="gap-2 border-slate-300 hover:bg-slate-50"
         >
           <RefreshCcw className="h-4 w-4" />
-          Coba Lagi
+          {idShared.errorPage.retryButton}
         </Button>
       )}
     </div>

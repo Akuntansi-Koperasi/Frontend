@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { updateProfile } from "@/services/profileService";
+import { getLocaleDictionary } from "@/locales";
 
 export function ProfileInfo({
   user,
@@ -16,6 +17,7 @@ export function ProfileInfo({
       has_password?: boolean;
     };
 }) {
+  const { profile, shared } = getLocaleDictionary();
   const queryClient = useQueryClient();
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
@@ -36,7 +38,7 @@ export function ProfileInfo({
         email,
       }),
     onSuccess: () => {
-      toast.success("Profil berhasil diperbarui");
+      toast.success(profile.info.updateSuccess);
       queryClient.invalidateQueries({ queryKey: ["profile"] });
       setFieldErrors({});
     },
@@ -44,7 +46,7 @@ export function ProfileInfo({
       if (error.response?.data?.errors) {
         setFieldErrors(error.response.data.errors);
       }
-      toast.error(error.response?.data?.message || "Gagal memperbarui profil");
+      toast.error(error.response?.data?.message || profile.info.updateError);
     },
   });
 
@@ -82,7 +84,7 @@ export function ProfileInfo({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base font-medium">
           <User className="w-4 h-4" />
-          Informasi Pribadi
+          {profile.info.cardTitle}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -92,7 +94,7 @@ export function ProfileInfo({
               htmlFor="name"
               className={fieldErrors["name"]?.length ? "text-red-500" : ""}
             >
-              Nama
+              {profile.info.nameLabel}
             </Label>
             <Input
               id="name"
@@ -117,7 +119,7 @@ export function ProfileInfo({
               htmlFor="email"
               className={fieldErrors["email"]?.length ? "text-red-500" : ""}
             >
-              Alamat Email
+              {profile.info.emailLabel}
             </Label>
             <div className="relative">
               <Mail
@@ -144,8 +146,7 @@ export function ProfileInfo({
               >
                 <AlertCircle className="h-4 w-4 text-amber-600" />
                 <AlertDescription className="text-xs ml-2 translate-y-0.5">
-                  Anda harus membuat kata sandi terlebih dahulu untuk mengubah
-                  email.
+                  {profile.info.passwordRequiredNotice}
                 </AlertDescription>
               </Alert>
             )}
@@ -162,7 +163,9 @@ export function ProfileInfo({
               ) : (
                 <Save className="w-4 h-4" />
               )}
-              {mutation.isPending ? "Menyimpan..." : "Simpan Perubahan"}
+              {mutation.isPending
+                ? shared.actions.saving
+                : profile.info.saveChanges}
             </Button>
 
             {hasChanges && (
@@ -172,7 +175,7 @@ export function ProfileInfo({
                 onClick={handleCancel}
                 disabled={mutation.isPending}
               >
-                Batal
+                {shared.actions.cancel}
               </Button>
             )}
           </div>

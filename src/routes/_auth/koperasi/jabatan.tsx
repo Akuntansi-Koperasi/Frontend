@@ -10,6 +10,7 @@ import type { JabatanParams } from "@/services/jabatanService";
 import HeaderComp from "@/components/shared/header-comp";
 import { SearchBar } from "@/components/shared/search-bar";
 import { getPermissionAccess } from "@/services/permissionService";
+import { idPosition } from "@/locales";
 
 import { JabatanTable } from "@/components/koperasi/jabatan/jabatan-table";
 import {
@@ -39,7 +40,7 @@ function RouteComponent() {
 
   const queryClient = useQueryClient();
   const { canView, canManage, canDelete } = React.useMemo(
-    () => getPermissionAccess("jabatan"),
+    () => getPermissionAccess("positions"),
     [],
   );
   if (!canView && !canManage && !canDelete) {
@@ -119,11 +120,11 @@ function RouteComponent() {
     try {
       await createMutation.mutateAsync({ payload });
       setAddErrors(null);
-      toast.success("Jabatan berhasil ditambahkan");
+      toast.success(idPosition.toasts.createSuccess);
       return true;
     } catch (err: any) {
-      setAddErrors(normalizeApiErrors(err, "Gagal menambahkan jabatan"));
-      toast.error(err?.message ?? "Gagal menambahkan jabatan");
+      setAddErrors(normalizeApiErrors(err, idPosition.toasts.createError));
+      toast.error(err?.message ?? idPosition.toasts.createError);
       return false;
     }
   };
@@ -144,11 +145,11 @@ function RouteComponent() {
         },
       });
       setEditErrors(null);
-      toast.success("Jabatan berhasil diperbarui");
+      toast.success(idPosition.toasts.updateSuccess);
       return true;
     } catch (err: any) {
-      setEditErrors(normalizeApiErrors(err, "Gagal memperbarui jabatan"));
-      toast.error(err?.message ?? "Gagal memperbarui jabatan");
+      setEditErrors(normalizeApiErrors(err, idPosition.toasts.updateError));
+      toast.error(err?.message ?? idPosition.toasts.updateError);
       return false;
     }
   };
@@ -156,9 +157,9 @@ function RouteComponent() {
   const handleDelete = async (id: number) => {
     try {
       await deleteMutation.mutateAsync({ id });
-      toast.success("Jabatan berhasil dihapus");
+      toast.success(idPosition.toasts.deleteSuccess);
     } catch (err: any) {
-      toast.error(err?.message ?? "Gagal menghapus jabatan");
+      toast.error(err?.message ?? idPosition.toasts.deleteError);
     }
   };
 
@@ -193,15 +194,15 @@ function RouteComponent() {
   return (
     <>
       <HeaderComp
-        title="Manajemen Pengaturan Jabatan"
-        description="Kelola jabatan koperasi"
+        title={idPosition.page.title}
+        description={idPosition.page.description}
         icon={<Plus />}
-        actionLabel={canManage ? "Tambah Jabatan" : undefined}
+        actionLabel={canManage ? idPosition.page.actionLabel : undefined}
         onAction={canManage ? () => setAddOpen(true) : undefined}
       />
 
       <SearchBar
-        placeholder="Cari jabatan..."
+        placeholder={idPosition.page.searchPlaceholder}
         className="mb-4"
         value={search.search ?? ""}
         onChange={(event) => handleSearchChange(event.target.value)}

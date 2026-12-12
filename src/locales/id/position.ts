@@ -1,0 +1,52 @@
+// Teks presentasi modul Jabatan Koperasi dalam Bahasa Indonesia
+// prettier-ignore
+export const idPosition = {
+  page: {
+    title: "Manajemen Pengaturan Jabatan",
+    description: "Kelola jabatan koperasi",
+    actionLabel: "Tambah Jabatan",
+    searchPlaceholder: "Cari jabatan...",
+  },
+  dialogs: {
+    addTitle: "Tambah Jabatan",
+    addDescription: "Silakan masukkan data jabatan baru",
+    editTitle: "Edit Jabatan",
+    editDescription: "Silakan ubah data jabatan",
+    nameLabel: "Nama Jabatan *",
+    namePlaceholder: "Masukkan nama",
+    categoryLabel: "Kategori *",
+    categoryPlaceholder: "Pilih Kategori",
+    multipleLabel: "Multiple",
+    deleteTitle: "Hapus data jabatan?",
+    deleteDesc: (name?: string) => `Apakah Anda yakin ingin menghapus data jabatan ${name ?? ""}?`,
+    deleteWarning: "Tindakan ini tidak dapat dibatalkan.",
+    deleteConfirm: "Ya, Hapus",
+    deleting: "Menghapus...",
+    cancel: "Batal",
+    save: "Simpan",
+  },
+  table: {
+    indexHeader: "No.",
+    nameHeader: "Nama Jabatan",
+    categoryHeader: "Kategori",
+    multipleHeader: "Multiple",
+    yes: "Ya",
+    no: "Tidak",
+    empty: "Tidak ada jabatan ditemukan.",
+    actionsHeader: "Aksi",
+  },
+  categories: {
+    ketua: "Ketua",
+    sekretaris: "Sekretaris",
+    bendahara: "Bendahara",
+    lainLain: "Lain-lain",
+  },
+  toasts: {
+    createSuccess: "Jabatan berhasil ditambahkan",
+    createError: "Gagal menambahkan jabatan",
+    updateSuccess: "Jabatan berhasil diperbarui",
+    updateError: "Gagal memperbarui jabatan",
+    deleteSuccess: "Jabatan berhasil dihapus",
+    deleteError: "Gagal menghapus jabatan",
+  },
+};
