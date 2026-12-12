@@ -7,17 +7,26 @@ import {
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { GoogleOAuthProvider } from "@react-oauth/google";
+import { createServerFn } from "@tanstack/react-start";
 import { Toaster } from "sonner";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
 import type { QueryClient } from "@tanstack/react-query";
+import { idShared } from "@/locales";
 import { env } from "@/env";
 
 interface MyRouterContext {
   queryClient: QueryClient;
 }
 
+const getPublicRuntimeConfig = createServerFn({ method: "GET" }).handler(
+  () => ({
+    googleClientId: env.GOOGLE_CLIENT_ID,
+  }),
+);
+
 export const Route = createRootRouteWithContext<MyRouterContext>()({
+  loader: () => getPublicRuntimeConfig(),
   head: () => ({
     meta: [
       {
@@ -28,7 +37,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "KPRI Bina Sejahtera",
+        title: idShared.brandTitle,
       },
     ],
     links: [
@@ -46,12 +55,10 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     // Komponen 404 Page Not Found
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center gap-4">
-        <h1 className="text-4xl font-bold">404</h1>
-        <p className="text-muted-foreground">
-          Halaman yang Anda cari tidak ditemukan.
-        </p>
+        <h1 className="text-4xl font-bold">{idShared.notFound.code}</h1>
+        <p className="text-muted-foreground">{idShared.notFound.description}</p>
         <Link to="/dashboard" className="text-blue-600 hover:underline">
-          Kembali ke Dashboard
+          {idShared.notFound.backLink}
         </Link>
       </div>
     );
@@ -60,6 +67,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const loaderData = Route.useLoaderData();
+  const googleClientId = loaderData.googleClientId;
+
   return (
     <html lang="en">
       <head>
@@ -67,7 +77,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {/* Tempat masuk utama aplikasi */}
-        <GoogleOAuthProvider clientId={env.VITE_GOOGLE_CLIENT_ID}>
+        <GoogleOAuthProvider clientId={googleClientId}>
           {children}
         </GoogleOAuthProvider>
         <Toaster position="top-right" richColors closeButton theme="light" />

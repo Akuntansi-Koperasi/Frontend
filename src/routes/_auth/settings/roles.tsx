@@ -19,6 +19,7 @@ import {
   updateRole,
 } from "@/services/roleService";
 import { getPermissionAccess } from "@/services/permissionService";
+import { idRole } from "@/locales";
 
 const rolesSearchSchema = z.object({
   page: z.number().int().positive().catch(1),
@@ -36,7 +37,7 @@ function RouteComponent() {
   const queryClient = useQueryClient();
   const search = Route.useSearch();
   const { canView, canManage, canDelete } = useMemo(
-    () => getPermissionAccess("peran"),
+    () => getPermissionAccess("roles"),
     [],
   );
 
@@ -132,12 +133,12 @@ function RouteComponent() {
     try {
       await createMutation.mutateAsync({ payload });
       setAddErrors(null);
-      toast.success("Peran berhasil ditambahkan");
+      toast.success(idRole.toasts.createSuccess);
       return true;
     } catch (err) {
-      setAddErrors(normalizeApiErrors(err, "Gagal menambahkan peran"));
+      setAddErrors(normalizeApiErrors(err, idRole.toasts.createError));
       const error = err as { message?: string };
-      toast.error(error.message ?? "Gagal menambahkan peran");
+      toast.error(error.message ?? idRole.toasts.createError);
       return false;
     }
   };
@@ -146,12 +147,12 @@ function RouteComponent() {
     try {
       await updateMutation.mutateAsync({ id, payload: { name } });
       setEditErrors(null);
-      toast.success("Peran berhasil diperbarui");
+      toast.success(idRole.toasts.updateSuccess);
       return true;
     } catch (err) {
-      setEditErrors(normalizeApiErrors(err, "Gagal memperbarui peran"));
+      setEditErrors(normalizeApiErrors(err, idRole.toasts.updateError));
       const error = err as { message?: string };
-      toast.error(error.message ?? "Gagal memperbarui peran");
+      toast.error(error.message ?? idRole.toasts.updateError);
       return false;
     }
   };
@@ -159,11 +160,11 @@ function RouteComponent() {
   const handleDelete = async (id: number) => {
     try {
       await deleteMutation.mutateAsync({ id });
-      toast.success("Peran berhasil dihapus");
+      toast.success(idRole.toasts.deleteSuccess);
       return true;
     } catch (err) {
       const error = err as { message?: string };
-      toast.error(error.message ?? "Gagal menghapus peran");
+      toast.error(error.message ?? idRole.toasts.deleteError);
       return false;
     }
   };
@@ -171,10 +172,10 @@ function RouteComponent() {
   return (
     <>
       <HeaderComp
-        title="Manajemen Peran"
-        description="Kelola peran"
+        title={idRole.page.title}
+        description={idRole.page.description}
         icon={<Plus />}
-        actionLabel={canManage ? "Tambah Peran" : undefined}
+        actionLabel={canManage ? idRole.page.actionLabel : undefined}
         onAction={canManage ? () => setOpenAdd(true) : undefined}
       />
       <RoleAddDialog
@@ -187,7 +188,7 @@ function RouteComponent() {
         errors={addErrors}
       />
       <SearchBar
-        placeholder="Cari peran..."
+        placeholder={idRole.page.searchPlaceholder}
         className="mb-4"
         value={search.search ?? ""}
         onChange={(event) => handleSearchChange(event.target.value)}

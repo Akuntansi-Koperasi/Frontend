@@ -3,7 +3,7 @@ export type RoleRecord = {
   name: string;
 };
 
-export type PermissionLevel = "tanpa_akses" | "lihat" | "modifikasi" | "admin";
+export type PermissionLevel = "no_access" | "view" | "modify" | "admin";
 
 export type PermissionMenuItem = {
   key: string;

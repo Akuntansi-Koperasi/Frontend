@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import type { AnggotaRecord } from "./types";
 import { Button } from "@/components/ui/button";
+import { idMember } from "@/locales";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -74,23 +75,17 @@ export function AnggotaKeluarkanDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Keluarkan Anggota Ini
+              {idMember.dialogs.exitTitle}
             </DialogTitle>
             <DialogDescription>
-              Apakah Anda yakin ingin mengeluarkan anggota ini?
-              {anggota ? (
-                <>
-                  {" "}
-                  <b>{anggota.nama}</b>
-                </>
-              ) : null}
+              {idMember.dialogs.exitDescription(anggota?.nama)}
             </DialogDescription>
           </DialogHeader>
 
           <DialogBody className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label className="text-slate-600 font-medium">
-                Tanggal Keluar*
+                {idMember.dialogs.exitedAtLabel}
               </Label>
               <Input
                 type="date"
@@ -109,7 +104,7 @@ export function AnggotaKeluarkanDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
-              Batal
+              {idMember.dialogs.cancel}
             </Button>
             <Button
               type="submit"
@@ -117,7 +112,7 @@ export function AnggotaKeluarkanDialog({
               disabled={isLoading || !isFormValid}
             >
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Ya, Keluarkan
+              {idMember.dialogs.exitConfirm}
             </Button>
           </DialogFooter>
         </DialogForm>

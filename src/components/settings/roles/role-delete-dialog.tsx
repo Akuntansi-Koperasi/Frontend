@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { idRole } from "@/locales";
 
 interface RoleDeleteDialogProps {
   open: boolean;
@@ -34,12 +35,12 @@ export function RoleDeleteDialog({
         <AlertDialogHeader>
           <div className="flex items-center gap-2 text-rose-600">
             <AlertTriangle className="h-5 w-5" />
-            <AlertDialogTitle>Hapus data peran ini?</AlertDialogTitle>
+            <AlertDialogTitle>{idRole.dialogs.deleteTitle}</AlertDialogTitle>
           </div>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus data ini? Tindakan ini menyebabkan{" "}
+            {idRole.dialogs.deleteDescPrefix}
             <span className="text-rose-600 font-semibold">
-              semua akun yang menggunakan peran ini tidak bisa diakses
+              {idRole.dialogs.deleteDescHighlight}
             </span>
             .
           </AlertDialogDescription>
@@ -49,7 +50,7 @@ export function RoleDeleteDialog({
             disabled={isDeleting}
             className="md:w-[50%] w-full bg-slate-900 text-white hover:text-white hover:bg-slate-800 h-12 cursor-pointer"
           >
-            Batal
+            {idRole.dialogs.cancel}
           </AlertDialogCancel>
           <AlertDialogAction
             className="bg-rose-600 hover:bg-rose-700 md:w-[50%] w-full h-12 cursor-pointer"
@@ -62,10 +63,10 @@ export function RoleDeleteDialog({
             {isDeleting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Menghapus...
+                {idRole.dialogs.deleting}
               </>
             ) : (
-              "Ya, Hapus"
+              idRole.dialogs.deleteConfirm
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

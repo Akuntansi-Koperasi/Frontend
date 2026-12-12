@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react";
 import type { RoleFormErrors } from "@/services/roleService";
 
 import { Button } from "@/components/ui/button";
+import { idRole } from "@/locales";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -66,23 +67,23 @@ export function RoleAddDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Tambah Peran
+              {idRole.dialogs.addTitle}
             </DialogTitle>
             <DialogDescription>
-              Silakan masukkan nama peran baru
+              {idRole.dialogs.addDescription}
             </DialogDescription>
           </DialogHeader>
 
           <DialogBody className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="role-name" className="text-slate-600 font-medium">
-                Nama Peran*
+                {idRole.dialogs.nameLabel}
               </Label>
               <Input
                 id="role-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Masukkan nama peran"
+                placeholder={idRole.dialogs.namePlaceholder}
                 className="h-auto min-h-12 w-full px-4 py-3"
               />
               {nameError ? (
@@ -102,7 +103,7 @@ export function RoleAddDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
-              Batal
+              {idRole.dialogs.cancel}
             </Button>
             <Button
               type="submit"
@@ -110,7 +111,7 @@ export function RoleAddDialog({
               disabled={isLoading || !isFormValid}
             >
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Simpan
+              {idRole.dialogs.save}
             </Button>
           </DialogFooter>
         </DialogForm>

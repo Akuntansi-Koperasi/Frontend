@@ -19,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { getLocaleDictionary } from "@/locales";
 
 interface FormattedCoaTransaction {
   id: number;
@@ -47,6 +48,7 @@ export function CoaTransactionsDialog({
   transactions,
   finalSaldoDisplay,
 }: CoaTransactionsDialogProps) {
+  const { chartOfAccount, shared } = getLocaleDictionary();
   const handlePrint = () => {
     try {
       const printWindow = window.open("", "_blank");
@@ -71,7 +73,7 @@ export function CoaTransactionsDialog({
         <html>
           <head>
             <meta charset="utf-8" />
-            <title>Transaksi ${namaAkun ?? "COA"}</title>
+            <title>${chartOfAccount.transactionsDialog.printTitle(namaAkun)}</title>
             <style>
               :root { color-scheme: light dark; }
               body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; padding: 18px; color: #0f172a }
@@ -91,7 +93,7 @@ export function CoaTransactionsDialog({
           <body>
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
               <div>
-                <h1>Transaksi ${namaAkun ?? ""}</h1>
+                <h1>${chartOfAccount.transactionsDialog.title(namaAkun ?? "")}</h1>
                 <div class="muted">${kodeAkun ?? ""}</div>
               </div>
             </div>
@@ -99,12 +101,12 @@ export function CoaTransactionsDialog({
               <table>
                 <thead>
                   <tr>
-                    <th class="col-date">Tanggal</th>
-                    <th class="col-jenis">Jenis Transaksi</th>
-                    <th>Deskripsi</th>
-                    <th class="col-num right">Debit</th>
-                    <th class="col-num right">Kredit</th>
-                    <th class="col-num right">Saldo</th>
+                    <th class="col-date">${chartOfAccount.transactionsDialog.date}</th>
+                    <th class="col-jenis">${chartOfAccount.transactionsDialog.transactionType}</th>
+                    <th>${chartOfAccount.transactionsDialog.description}</th>
+                    <th class="col-num right">${chartOfAccount.transactionsDialog.debit}</th>
+                    <th class="col-num right">${chartOfAccount.transactionsDialog.credit}</th>
+                    <th class="col-num right">${chartOfAccount.transactionsDialog.balance}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -112,7 +114,7 @@ export function CoaTransactionsDialog({
                 </tbody>
               </table>
             </div>
-            <div style="margin-top:18px; text-align:right; font-weight:700">Saldo Akhir: <span class="saldo">${finalSaldoDisplay}</span></div>
+            <div style="margin-top:18px; text-align:right; font-weight:700">${chartOfAccount.transactionsDialog.finalBalance}: <span class="saldo">${finalSaldoDisplay}</span></div>
           </body>
         </html>
       `;
@@ -131,10 +133,10 @@ export function CoaTransactionsDialog({
       <DialogContent className="sm:max-w-[960px]">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-slate-900">
-            Transaksi {namaAkun ?? ""}
+            {chartOfAccount.transactionsDialog.title(namaAkun ?? "")}
           </DialogTitle>
           <DialogDescription className="text-sm text-slate-600 mt-1">
-            {kodeAkun ?? "-"}
+            {kodeAkun ?? shared.common.fallbackDash}
           </DialogDescription>
         </DialogHeader>
 
@@ -143,22 +145,22 @@ export function CoaTransactionsDialog({
             <TableHeader className="bg-slate-50">
               <TableRow className="hover:bg-slate-50">
                 <TableHead className="w-[110px] font-semibold text-slate-700">
-                  Tanggal
+                  {chartOfAccount.transactionsDialog.date}
                 </TableHead>
                 <TableHead className="w-[200px] font-semibold text-slate-700">
-                  Jenis Transaksi
+                  {chartOfAccount.transactionsDialog.transactionType}
                 </TableHead>
                 <TableHead className="font-semibold text-slate-700">
-                  Deskripsi
+                  {chartOfAccount.transactionsDialog.description}
                 </TableHead>
                 <TableHead className="w-[110px] text-right font-semibold text-slate-700">
-                  Debit
+                  {chartOfAccount.transactionsDialog.debit}
                 </TableHead>
                 <TableHead className="w-[110px] text-right font-semibold text-slate-700">
-                  Kredit
+                  {chartOfAccount.transactionsDialog.credit}
                 </TableHead>
                 <TableHead className="w-[110px] text-right font-semibold text-slate-700">
-                  Saldo
+                  {chartOfAccount.transactionsDialog.balance}
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -195,7 +197,7 @@ export function CoaTransactionsDialog({
                     colSpan={6}
                     className="h-24 text-center text-muted-foreground"
                   >
-                    Tidak ada transaksi.
+                    {chartOfAccount.transactionsDialog.empty}
                   </TableCell>
                 </TableRow>
               )}
@@ -205,7 +207,7 @@ export function CoaTransactionsDialog({
 
         <div className="flex items-center justify-end gap-4 px-6 py-4 border-t border-slate-200">
           <span className="text-lg font-semibold text-slate-700">
-            Saldo Akhir
+            {chartOfAccount.transactionsDialog.finalBalance}
           </span>
           <span className="text-lg font-bold text-[#4F46E5]">
             {finalSaldoDisplay}
@@ -219,7 +221,7 @@ export function CoaTransactionsDialog({
             className="md:w-[50%] w-full h-12 cursor-pointer"
             onClick={() => onOpenChange(false)}
           >
-            Tutup
+            {shared.actions.close}
           </Button>
           <Button
             type="button"
@@ -227,7 +229,7 @@ export function CoaTransactionsDialog({
             onClick={handlePrint}
           >
             <Printer className="h-4 w-4 mr-2" />
-            Print
+            {chartOfAccount.transactionsDialog.printButton}
           </Button>
         </DialogFooter>
       </DialogContent>

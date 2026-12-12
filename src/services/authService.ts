@@ -1,20 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
-import { serialize } from "cookie";
+import {
+  deleteCookie,
+  getCookie,
+  setCookie,
+} from "@tanstack/react-start/server";
+import { parseCookie } from "cookie";
 import { api } from "./api";
 import { handleApiError } from "./errorService";
 import { env } from "@/env";
 
-// Types
 export type User = {
   id: number;
-  nama: string;
   email: string;
   photo_profile: string | null;
-};
-
-export type KoperasiDetail = {
-  id: number;
-  nama: string;
 };
 
 export type Anggota = {
@@ -25,303 +23,213 @@ export type Anggota = {
 };
 
 export type Koperasi = {
-  koperasi: KoperasiDetail;
+  koperasi: {
+    id: number;
+    nama: string;
+  };
   anggota: Anggota;
   permissions: Array<string>;
+};
+
+export type BackendUser = {
+  id: number;
+  email: string;
+  profile_photo: string | null;
+};
+
+export type BackendCooperativeItem = {
+  cooperative: {
+    id: number;
+    name: string;
+  };
+  member: {
+    id: number;
+    name: string;
+    email: string;
+    profile_photo: string | null;
+  };
+  permissions: Array<string>;
+};
+
+export type BackendLoginData = {
+  token_type: string;
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
+  user: BackendUser;
+  cooperatives: Array<BackendCooperativeItem>;
 };
 
 export type LoginResponse = {
   status: string;
   message: string;
-  data: {
-    token_type: string;
-    token: string;
-    user: User;
-    koperasi: Array<Koperasi>;
-  };
+  data: BackendLoginData;
 };
 
-export interface LoginCredentials {
-  email: string;
-  password: string;
+export function mapBackendUser(user: BackendUser): User {
+  return {
+    id: user.id,
+    email: user.email,
+    photo_profile: user.profile_photo ?? null,
+  };
 }
 
-export interface LoginGoogleCredentials {
-  id_token: string;
+export function mapBackendCooperatives(
+  cooperatives: Array<BackendCooperativeItem>,
+): Array<Koperasi> {
+  return cooperatives.map((item) => ({
+    koperasi: {
+      id: item.cooperative.id,
+      nama: item.cooperative.name,
+    },
+    anggota: {
+      id: item.member.id,
+      nama: item.member.name,
+      email: item.member.email,
+      photo_profile: item.member.profile_photo ?? null,
+    },
+    permissions: Array.isArray(item.permissions) ? item.permissions : [],
+  }));
+}
+
+function setAuthCookies(data: BackendLoginData): void {
+  const isProd = env.VITE_ENV === "production";
+  const maxAge = 60 * 60 * 24 * 7;
+
+  const user = mapBackendUser(data.user);
+  const koperasiList = mapBackendCooperatives(data.cooperatives);
+  const active = koperasiList[0] as Koperasi | undefined;
+
+  setCookie("token", data.access_token, {
+    httpOnly: false,
+    secure: isProd,
+    sameSite: "strict",
+    path: "/",
+    maxAge,
+  });
+
+  setCookie("refresh_token", data.refresh_token, {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: "strict",
+    path: "/",
+    maxAge,
+  });
+
+  setCookie("user", JSON.stringify(user), {
+    httpOnly: false,
+    secure: isProd,
+    sameSite: "strict",
+    path: "/",
+    maxAge,
+  });
+
+  setCookie("koperasiList", JSON.stringify(koperasiList), {
+    httpOnly: false,
+    secure: isProd,
+    sameSite: "strict",
+    path: "/",
+    maxAge,
+  });
+
+  if (active) {
+    setCookie("koperasiActive", JSON.stringify(active), {
+      httpOnly: false,
+      secure: isProd,
+      sameSite: "strict",
+      path: "/",
+      maxAge,
+    });
+
+    setCookie("anggota", JSON.stringify(active.anggota), {
+      httpOnly: false,
+      secure: isProd,
+      sameSite: "strict",
+      path: "/",
+      maxAge,
+    });
+
+    setCookie("permissions", JSON.stringify(active.permissions), {
+      httpOnly: false,
+      secure: isProd,
+      sameSite: "strict",
+      path: "/",
+      maxAge,
+    });
+  }
 }
 
 export const login = createServerFn({ method: "POST" })
-  .validator((data: LoginCredentials) => data)
+  .validator((data: { email: string; password: string }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.post<LoginResponse>("/auth/login", data);
-      const { token, token_type } = response.data.data;
-      const user = response.data.data.user;
-      const koperasiList = response.data.data.koperasi;
-
-      const tokenCookie = serialize("token", token, {
-        httpOnly: true,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 5, // 5 days
+      const response = await api.post<LoginResponse>("/auth/login", {
+        email: data.email,
+        password: data.password,
       });
 
-      const userCookie = serialize("user", JSON.stringify(user.id), {
-        httpOnly: false,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 5, // 5 days
-      });
+      const loginData = response.data.data;
+      setAuthCookies(loginData);
 
-      const koperasiListCookie = serialize(
-        "koperasiList",
-        JSON.stringify(koperasiList),
-        {
-          httpOnly: false,
-          secure: env.VITE_ENV === "production",
-          sameSite: "strict",
-          path: "/",
-          maxAge: 60 * 60 * 24 * 5, // 5 days
-        },
-      );
-
-      const koperasiActiveCookie = serialize(
-        "koperasiActive",
-        JSON.stringify(koperasiList[0]),
-        {
-          httpOnly: false,
-          secure: env.VITE_ENV === "production",
-          sameSite: "strict",
-          path: "/",
-          maxAge: 60 * 60 * 24 * 5, // 5 days
-        },
-      );
-
-      const anggotaCookie = serialize(
-        "anggota",
-        JSON.stringify(koperasiList[0].anggota),
-        {
-          httpOnly: false,
-          secure: env.VITE_ENV === "production",
-          sameSite: "strict",
-          path: "/",
-          maxAge: 60 * 60 * 24 * 5, // 5 days
-        },
-      );
-
-      const permissionsCookie = serialize(
-        "permissions",
-        JSON.stringify(koperasiList[0].permissions),
-        {
-          httpOnly: false,
-          secure: env.VITE_ENV === "production",
-          sameSite: "strict",
-          path: "/",
-          maxAge: 60 * 60 * 24 * 5, // 5 days
-        },
-      );
-
-      return new Response(
-        JSON.stringify({ ...response.data, token, token_type }),
-        {
-          headers: {
-            "Set-Cookie": [
-              tokenCookie,
-              userCookie,
-              koperasiListCookie,
-              koperasiActiveCookie,
-              anggotaCookie,
-              permissionsCookie,
-            ].join(", "),
-            "Content-Type": "application/json",
-          },
-        },
-      );
+      return {
+        user: mapBackendUser(loginData.user),
+        koperasi: mapBackendCooperatives(loginData.cooperatives),
+      };
     } catch (error) {
       handleApiError(error);
     }
   });
 
 export const loginWithGoogle = createServerFn({ method: "POST" })
-  .validator((data: LoginGoogleCredentials) => data)
+  .validator((data: { id_token: string }) => data)
   .handler(async ({ data }) => {
     try {
       const response = await api.post<LoginResponse>("/auth/login-google", {
         id_token: data.id_token,
-        device_name: "web",
-      });
-      const { token, token_type } = response.data.data;
-      const user = response.data.data.user;
-      const koperasiList = response.data.data.koperasi;
-
-      const tokenCookie = serialize("token", token, {
-        httpOnly: true,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 5, // 5 days
       });
 
-      const userCookie = serialize("user", JSON.stringify(user.id), {
-        httpOnly: false,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 5, // 5 days
-      });
+      const loginData = response.data.data;
+      setAuthCookies(loginData);
 
-      const koperasiListCookie = serialize(
-        "koperasiList",
-        JSON.stringify(koperasiList),
-        {
-          httpOnly: false,
-          secure: env.VITE_ENV === "production",
-          sameSite: "strict",
-          path: "/",
-          maxAge: 60 * 60 * 24 * 5, // 5 days
-        },
-      );
-
-      const koperasiActiveCookie = serialize(
-        "koperasiActive",
-        JSON.stringify(koperasiList[0]),
-        {
-          httpOnly: false,
-          secure: env.VITE_ENV === "production",
-          sameSite: "strict",
-          path: "/",
-          maxAge: 60 * 60 * 24 * 5, // 5 days
-        },
-      );
-
-      const anggotaCookie = serialize(
-        "anggota",
-        JSON.stringify(koperasiList[0].anggota),
-        {
-          httpOnly: false,
-          secure: env.VITE_ENV === "production",
-          sameSite: "strict",
-          path: "/",
-          maxAge: 60 * 60 * 24 * 5, // 5 days
-        },
-      );
-
-      const permissionsCookie = serialize(
-        "permissions",
-        JSON.stringify(koperasiList[0].permissions),
-        {
-          httpOnly: false,
-          secure: env.VITE_ENV === "production",
-          sameSite: "strict",
-          path: "/",
-          maxAge: 60 * 60 * 24 * 5, // 5 days
-        },
-      );
-
-      return new Response(
-        JSON.stringify({ ...response.data, token, token_type }),
-        {
-          headers: {
-            "Set-Cookie": [
-              tokenCookie,
-              userCookie,
-              koperasiListCookie,
-              koperasiActiveCookie,
-              anggotaCookie,
-              permissionsCookie,
-            ].join(", "),
-            "Content-Type": "application/json",
-          },
-        },
-      );
+      return {
+        user: mapBackendUser(loginData.user),
+        koperasi: mapBackendCooperatives(loginData.cooperatives),
+      };
     } catch (error) {
       handleApiError(error);
     }
   });
 
-export const logout = createServerFn({ method: "POST" }).handler(
-  async (): Promise<Response> => {
-    const tokenCookie = serialize("token", "", {
-      httpOnly: true,
-      secure: env.VITE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      maxAge: 0,
-    });
-
-    const userCookie = serialize("user", "", {
-      httpOnly: false,
-      secure: env.VITE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      maxAge: 0,
-    });
-
-    const koperasiListCookie = serialize("koperasiList", "", {
-      httpOnly: false,
-      secure: env.VITE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      maxAge: 0,
-    });
-
-    const koperasiActiveCookie = serialize("koperasiActive", "", {
-      httpOnly: false,
-      secure: env.VITE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      maxAge: 0,
-    });
-
-    const anggotaCookie = serialize("anggota", "", {
-      httpOnly: false,
-      secure: env.VITE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      maxAge: 0,
-    });
-
-    const permissionsCookie = serialize("permissions", "", {
-      httpOnly: false,
-      secure: env.VITE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      maxAge: 0,
-    });
-
-    try {
-      await api.post("/auth/logout");
-    } catch (error) {
-      console.error("Logout API error:", error);
+export const logout = createServerFn({ method: "POST" }).handler(async () => {
+  const refreshToken = getCookie("refresh_token");
+  try {
+    if (refreshToken) {
+      await api.post("/auth/logout", { refresh_token: refreshToken });
     }
+  } catch {
+    // Tetap bersihkan cookie sesi meskipun request logout ke server gagal
+  }
 
-    return new Response(JSON.stringify({ success: true }), {
-      headers: {
-        "Set-Cookie": [
-          tokenCookie,
-          userCookie,
-          koperasiListCookie,
-          koperasiActiveCookie,
-          anggotaCookie,
-          permissionsCookie,
-        ].join(", "),
-        "Content-Type": "application/json",
-      },
-    });
-  },
-);
+  const cookieNames = [
+    "token",
+    "refresh_token",
+    "user",
+    "koperasiList",
+    "koperasiActive",
+    "anggota",
+    "permissions",
+  ] as const;
 
-export const isAuthenticated = (): boolean => {
+  for (const name of cookieNames) {
+    deleteCookie(name);
+  }
+});
+
+export function isAuthenticated(): boolean {
   if (typeof document === "undefined") {
     return false;
   }
 
-  const cookies = document.cookie.split(";");
-  const userCookie = cookies.find((cookie) =>
-    cookie.trim().startsWith("user="),
-  );
-
-  return !!userCookie;
-};
+  const cookies = parseCookie(document.cookie);
+  return !!cookies.token;
+}

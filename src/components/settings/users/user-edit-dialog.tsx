@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useUserProfile } from "@/hooks/use-user-profile";
+import { idUser } from "@/locales";
 
 interface UserEditDialogProps {
   open: boolean;
@@ -85,13 +86,19 @@ export function UserEditDialog({
       <DialogContent className="sm:max-w-[480px]">
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold">Edit User</DialogTitle>
-            <DialogDescription>Silakan ubah data user</DialogDescription>
+            <DialogTitle className="text-2xl font-bold">
+              {idUser.dialogs.editTitle}
+            </DialogTitle>
+            <DialogDescription>
+              {idUser.dialogs.editDescription}
+            </DialogDescription>
           </DialogHeader>
 
           <DialogBody className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label className="text-slate-600 font-medium">Anggota</Label>
+              <Label className="text-slate-600 font-medium">
+                {idUser.dialogs.memberReadonlyLabel}
+              </Label>
               <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
                 <p className="font-medium text-slate-900">
                   {user?.name ?? "-"}
@@ -104,10 +111,10 @@ export function UserEditDialog({
 
             <div className="grid gap-2">
               <Label className="text-slate-600 font-medium">
-                Peran*{" "}
+                {idUser.dialogs.roleLabel}{" "}
                 {isSelf && (
                   <span className="text-xs text-amber-600 font-normal ml-2">
-                    (Tidak dapat mengubah role sendiri)
+                    {idUser.dialogs.selfRoleHint}
                   </span>
                 )}
               </Label>
@@ -117,7 +124,7 @@ export function UserEditDialog({
                     className={`h-auto min-h-12 cursor-pointer w-full px-4 py-3 ${isSelf ? "opacity-50 cursor-not-allowed" : ""}`}
                     disabled={isSelf}
                   >
-                    <SelectValue placeholder="Pilih Peran" />
+                    <SelectValue placeholder={idUser.dialogs.rolePlaceholder} />
                   </SelectTrigger>
                   <SelectContent>
                     {roleOptions.map((peran) => (

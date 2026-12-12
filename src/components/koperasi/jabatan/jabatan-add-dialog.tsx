@@ -22,6 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { idPosition } from "@/locales";
 
 type JabatanAddDialogProps = {
   open: boolean;
@@ -91,10 +92,10 @@ export function JabatanAddDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Tambah Jabatan
+              {idPosition.dialogs.addTitle}
             </DialogTitle>
             <DialogDescription>
-              Silakan masukkan data jabatan baru
+              {idPosition.dialogs.addDescription}
             </DialogDescription>
           </DialogHeader>
 
@@ -104,13 +105,13 @@ export function JabatanAddDialog({
                 htmlFor="jabatan-nama"
                 className="text-slate-600 font-medium"
               >
-                Nama Jabatan *
+                {idPosition.dialogs.nameLabel}
               </Label>
               <Input
                 id="jabatan-nama"
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
-                placeholder="Masukkan nama"
+                placeholder={idPosition.dialogs.namePlaceholder}
                 className="h-auto min-h-12 w-full px-4 py-3"
               />
               {/* render first error for `nama_posisi` or `nama` */}
@@ -124,20 +125,30 @@ export function JabatanAddDialog({
                 htmlFor="jabatan-kategori"
                 className="text-slate-600 font-medium"
               >
-                Kategori *
+                {idPosition.dialogs.categoryLabel}
               </Label>
               <Select value={kategori} onValueChange={(v) => setKategori(v)}>
                 <SelectTrigger
                   id="jabatan-kategori"
                   className="h-auto min-h-12 w-full px-4 py-3 text-left"
                 >
-                  <SelectValue placeholder="Pilih Kategori" />
+                  <SelectValue
+                    placeholder={idPosition.dialogs.categoryPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ketua">Ketua</SelectItem>
-                  <SelectItem value="sekretaris">Sekretaris</SelectItem>
-                  <SelectItem value="bendahara">Bendahara</SelectItem>
-                  <SelectItem value="lain-lain">Lain-lain</SelectItem>
+                  <SelectItem value="ketua">
+                    {idPosition.categories.ketua}
+                  </SelectItem>
+                  <SelectItem value="sekretaris">
+                    {idPosition.categories.sekretaris}
+                  </SelectItem>
+                  <SelectItem value="bendahara">
+                    {idPosition.categories.bendahara}
+                  </SelectItem>
+                  <SelectItem value="lain-lain">
+                    {idPosition.categories.lainLain}
+                  </SelectItem>
                 </SelectContent>
               </Select>
               {kategoriError ? (
@@ -172,7 +183,7 @@ export function JabatanAddDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
-              Batal
+              {idPosition.dialogs.cancel}
             </Button>
             <Button
               type="submit"
@@ -180,7 +191,7 @@ export function JabatanAddDialog({
               disabled={isLoading || !isFormValid}
             >
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Simpan
+              {idPosition.dialogs.save}
             </Button>
           </DialogFooter>
         </DialogForm>

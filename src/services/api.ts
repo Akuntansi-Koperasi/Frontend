@@ -1,56 +1,159 @@
 import axios from "axios";
-import { getRequest } from "@tanstack/react-start/server";
-import { parse, serialize } from "cookie";
+import {
+  deleteCookie,
+  getCookie,
+  setCookie,
+} from "@tanstack/react-start/server";
+import type { AxiosRequestConfig } from "axios";
 import { env } from "@/env";
+import { parseJwt } from "@/lib/jwt";
+
+export function getApiBaseUrl(): string {
+  const raw = (
+    (typeof process !== "undefined" ? process.env.SERVER_URL : undefined) ||
+    env.SERVER_URL
+  ).replace(/\/+$/, "");
+  if (raw.endsWith("/api/v1")) return raw;
+  if (raw.endsWith("/api")) return `${raw}/v1`;
+  return `${raw}/api/v1`;
+}
 
 export const api = axios.create({
-  baseURL: env.VITE_API_URL,
-  timeout: 10000,
+  baseURL: getApiBaseUrl(),
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
   },
-  paramsSerializer: {
-    serialize: (params) => {
-      const searchParams = new URLSearchParams();
-      Object.entries(params).forEach(([key, value]) => {
-        if (Array.isArray(value)) {
-          value.forEach((v) => searchParams.append(`${key}[]`, v));
-        } else if (value !== undefined && value !== null) {
-          searchParams.append(key, String(value));
-        }
-      });
-      return searchParams.toString();
-    },
-  },
 });
 
-api.interceptors.request.use((config) => {
-  const request = getRequest();
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 
-  const cookieHeader = request.headers.get("cookie") || "";
-  const cookies = parse(cookieHeader);
-  const token = cookies.token;
-  const koperasiActive = cookies.koperasiActive;
+const SESSION_COOKIES = [
+  "token",
+  "refresh_token",
+  "user",
+  "koperasiList",
+  "koperasiActive",
+  "anggota",
+  "permissions",
+] as const;
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+const pendingRefreshMap = new Map<string, Promise<string | null>>();
+
+function clearSessionCookies(): void {
+  for (const name of SESSION_COOKIES) {
+    try {
+      deleteCookie(name);
+    } catch {
+      // ignore cookie deletion errors
+    }
+  }
+}
+
+async function getOrRotateToken(refreshToken: string): Promise<string | null> {
+  const existing = pendingRefreshMap.get(refreshToken);
+  if (existing) {
+    return existing;
   }
 
-  if (koperasiActive) {
+  const refreshPromise = (async () => {
     try {
-      const parsed = JSON.parse(koperasiActive);
-      if (parsed?.koperasi?.id) {
-        config.headers["X-Koperasi-ID"] = parsed.koperasi.id.toString();
+      const response = await axios.post<{
+        data?: { access_token?: string; refresh_token?: string };
+      }>(
+        `${getApiBaseUrl()}/auth/refresh`,
+        { refresh_token: refreshToken },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        },
+      );
+
+      const nextAccessToken = response.data.data?.access_token;
+      const nextRefreshToken = response.data.data?.refresh_token;
+
+      if (!nextAccessToken) {
+        return null;
       }
+
+      const isProd = env.VITE_ENV === "production";
+      setCookie("token", nextAccessToken, {
+        httpOnly: false,
+        secure: isProd,
+        sameSite: "strict",
+        path: "/",
+        maxAge: COOKIE_MAX_AGE,
+      });
+
+      if (nextRefreshToken) {
+        setCookie("refresh_token", nextRefreshToken, {
+          httpOnly: true,
+          secure: isProd,
+          sameSite: "strict",
+          path: "/",
+          maxAge: COOKIE_MAX_AGE,
+        });
+      }
+
+      return nextAccessToken;
     } catch {
-      // ignore parse error
+      return null;
+    } finally {
+      pendingRefreshMap.delete(refreshToken);
+    }
+  })();
+
+  pendingRefreshMap.set(refreshToken, refreshPromise);
+  return refreshPromise;
+}
+
+function isAuthEndpoint(url?: string): boolean {
+  if (!url) return false;
+  return (
+    url.includes("/auth/login") ||
+    url.includes("/auth/login-google") ||
+    url.includes("/auth/refresh")
+  );
+}
+
+api.interceptors.request.use(async (config) => {
+  config.baseURL = getApiBaseUrl();
+  if (!isAuthEndpoint(config.url)) {
+    let token = getCookie("token");
+    const refreshToken = getCookie("refresh_token");
+
+    if (refreshToken) {
+      const payload = parseJwt(token);
+      const nowSeconds = Math.floor(Date.now() / 1000);
+      const needsRefresh =
+        !token || !payload?.exp || payload.exp - nowSeconds <= 60;
+
+      if (needsRefresh) {
+        const rotated = await getOrRotateToken(refreshToken);
+        if (rotated) {
+          token = rotated;
+        }
+      }
+    }
+
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
   }
 
-  // Remove Content-Type for FormData to let axios set multipart/form-data automatically
-  if (config.data instanceof FormData) {
-    delete config.headers["Content-Type"];
+  const koperasiActiveCookie = getCookie("koperasiActive");
+  if (koperasiActiveCookie) {
+    try {
+      const parsed = JSON.parse(decodeURIComponent(koperasiActiveCookie));
+      const coopId = parsed?.koperasi?.id ?? parsed?.cooperative?.id;
+      if (coopId != null) {
+        config.headers["X-Cooperative-Id"] = String(coopId);
+      }
+    } catch {
+      // ignore invalid JSON
+    }
   }
 
   return config;
@@ -58,73 +161,31 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      const tokenCookie = serialize("token", "", {
-        httpOnly: true,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 0,
-      });
+  async (error) => {
+    const originalRequest = error.config as
+      (AxiosRequestConfig & { _retry?: boolean }) | undefined;
 
-      const userCookie = serialize("user", "", {
-        httpOnly: false,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 0,
-      });
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !isAuthEndpoint(originalRequest.url)
+    ) {
+      originalRequest._retry = true;
+      const refreshToken = getCookie("refresh_token");
 
-      const koperasiListCookie = serialize("koperasiList", "", {
-        httpOnly: false,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 0,
-      });
+      if (refreshToken) {
+        const newAccessToken = await getOrRotateToken(refreshToken);
+        if (newAccessToken) {
+          originalRequest.headers = {
+            ...originalRequest.headers,
+            Authorization: `Bearer ${newAccessToken}`,
+          };
+          return api(originalRequest);
+        }
+      }
 
-      const koperasiActiveCookie = serialize("koperasiActive", "", {
-        httpOnly: false,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 0,
-      });
-
-      const anggotaCookie = serialize("anggota", "", {
-        httpOnly: false,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 0,
-      });
-
-      const permissionsCookie = serialize("permissions", "", {
-        httpOnly: false,
-        secure: env.VITE_ENV === "production",
-        sameSite: "strict",
-        path: "/",
-        maxAge: 0,
-      });
-
-      return new Response(JSON.stringify({ success: true }), {
-        headers: {
-          "Set-Cookie": [
-            tokenCookie,
-            userCookie,
-            koperasiListCookie,
-            koperasiActiveCookie,
-            anggotaCookie,
-            permissionsCookie,
-          ].join(", "),
-          "Content-Type": "application/json",
-        },
-      });
-    }
-
-    if (error.code === "ECONNABORTED") {
-      console.warn("Request timed out (10s limit exceeded)");
+      clearSessionCookies();
     }
 
     return Promise.reject(error);

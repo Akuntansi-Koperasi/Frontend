@@ -1,16 +1,18 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 import { Pencil, Power, Trash2, UserMinus } from "lucide-react";
 
 import { AnggotaActivateAccessDialog } from "./anggota-activate-access-dialog";
 import { AnggotaDeleteDialog } from "./anggota-delete-dialog";
 import { AnggotaEditDialog } from "./anggota-edit-dialog";
 import { AnggotaKeluarkanDialog } from "./anggota-keluarkan-dialog";
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
+
 import type {
   AnggotaFormErrors,
   AnggotaRecord,
@@ -19,6 +21,7 @@ import type {
 } from "./types";
 
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { idMember } from "@/locales";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -64,9 +67,9 @@ interface AnggotaTableProps {
 }
 
 function formatStatusLabel(status: AnggotaRecord["status"]) {
-  if (status === "tetap") return "Tetap";
-  if (status === "tidak tetap") return "Tidak Tetap";
-  return "Keluar";
+  if (status === "tetap") return idMember.options.status.tetap;
+  if (status === "tidak tetap") return idMember.options.status.tidakTetap;
+  return idMember.options.status.keluar;
 }
 
 function StatusBadge({ status }: { status: AnggotaRecord["status"] }) {
@@ -88,13 +91,15 @@ function StatusBadge({ status }: { status: AnggotaRecord["status"] }) {
 }
 
 function AksesBadge({ akses }: { akses: string | null }) {
-  const aktif = akses === "Aktif";
+  const aktif = akses?.toLowerCase() === "aktif";
   return (
     <Badge
       variant={aktif ? "green" : "destructive"}
       className="cursor-default rounded-full h-8 px-3 font-bold"
     >
-      {akses ?? "Tidak Aktif"}
+      {aktif
+        ? idMember.options.access.active
+        : idMember.options.access.inactive}
     </Badge>
   );
 }
@@ -130,7 +135,7 @@ export function AnggotaTable({
     () => [
       {
         id: "index",
-        header: "No.",
+        header: idMember.table.indexHeader,
         cell: ({ row }) => {
           const index =
             row.index + 1 + pagination.pageIndex * pagination.pageSize;
@@ -141,7 +146,7 @@ export function AnggotaTable({
       },
       {
         accessorKey: "nama",
-        header: "Anggota",
+        header: idMember.table.memberHeader,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
             <Avatar className="h-9 w-9 border border-slate-200">
@@ -163,33 +168,36 @@ export function AnggotaTable({
       },
       {
         accessorKey: "nomor_ktp",
-        header: "Nomor KTP",
-        cell: ({ row }) => row.original.ktp || "—",
+        header: idMember.table.ktpHeader,
+        cell: ({ row }) => row.original.ktp || idMember.table.dash,
       },
       {
         accessorKey: "telp",
-        header: "Nomor Telepon",
-        cell: ({ row }) => row.original.telp || "—",
+        header: idMember.table.phoneHeader,
+        cell: ({ row }) => row.original.telp || idMember.table.dash,
       },
       {
         accessorKey: "gender",
-        header: "Gender",
-        cell: ({ row }) => (row.original.gender === "pria" ? "Pria" : "Wanita"),
+        header: idMember.table.genderHeader,
+        cell: ({ row }) =>
+          row.original.gender === "pria"
+            ? idMember.options.gender.pria
+            : idMember.options.gender.wanita,
       },
       {
         accessorKey: "status",
-        header: "Status",
+        header: idMember.table.statusHeader,
         cell: ({ row }) => <StatusBadge status={row.original.status} />,
       },
       {
         id: "akses",
-        header: "Akses Sistem",
+        header: idMember.table.accessHeader,
         cell: ({ row }) => <AksesBadge akses={row.original.akses} />,
       },
       {
         accessorKey: "tanggal_keluar",
-        header: "Tanggal Keluar",
-        cell: ({ row }) => row.original.tanggal_keluar || "—",
+        header: idMember.table.exitedAtHeader,
+        cell: ({ row }) => row.original.tanggal_keluar || idMember.table.dash,
       },
     ],
     [pagination.pageIndex, pagination.pageSize],
@@ -198,16 +206,17 @@ export function AnggotaTable({
   if (canManage || canDelete || canActivateAccess) {
     columns.push({
       id: "actions",
-      header: "Action",
+      header: idMember.table.actionsHeader,
       cell: ({ row }) => (
         <div className="flex items-center gap-2 justify-center">
-          {canActivateAccess && row.original.akses !== "Aktif" ? (
+          {canActivateAccess &&
+          row.original.akses?.toLowerCase() !== "aktif" ? (
             <Button
               variant="ghost"
               size="icon"
               className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 cursor-pointer"
               onClick={() => setAnggotaToActivate(row.original)}
-              title="Aktifkan akun akses"
+              title={idMember.table.activateTooltip}
             >
               <Power className="h-4 w-4" />
             </Button>
@@ -219,7 +228,7 @@ export function AnggotaTable({
               size="icon"
               className="h-8 w-8 text-amber-500 hover:text-amber-600 hover:bg-amber-50 cursor-pointer"
               onClick={() => setAnggotaToEdit(row.original)}
-              title="Edit"
+              title={idMember.table.editTooltip}
             >
               <Pencil className="h-4 w-4" />
             </Button>
@@ -231,7 +240,7 @@ export function AnggotaTable({
               size="icon"
               className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
               onClick={() => setAnggotaToDelete(row.original)}
-              title="Hapus"
+              title={idMember.table.deleteTooltip}
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -243,7 +252,7 @@ export function AnggotaTable({
               size="icon"
               className="h-8 w-8 text-slate-600 hover:text-slate-800 hover:bg-slate-100 cursor-pointer"
               onClick={() => setAnggotaToKeluarkan(row.original)}
-              title="Keluarkan"
+              title={idMember.table.exitTooltip}
             >
               <UserMinus className="h-4 w-4" />
             </Button>
@@ -324,7 +333,7 @@ export function AnggotaTable({
                       colSpan={columns.length}
                       className="h-24 text-center"
                     >
-                      Tidak ada anggota ditemukan.
+                      {idMember.table.empty}
                     </TableCell>
                   </TableRow>
                 )}

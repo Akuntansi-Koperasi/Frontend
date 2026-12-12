@@ -1,0 +1,34 @@
+import type { idAuth } from "./id/auth";
+import type { idChartOfAccount } from "./id/chartOfAccount";
+import type { idCommonErrors } from "./id/errors";
+import type { idLoanProduct } from "./id/loanProduct";
+import type { idMember } from "./id/member";
+import type { idNavigation } from "./id/navigation";
+import type { idOfficer } from "./id/officer";
+import type { idPosition } from "./id/position";
+import type { idProfile } from "./id/profile";
+import type { idRole } from "./id/role";
+import type { idSavingsAccount } from "./id/savingsAccount";
+import type { idSavingsProduct } from "./id/savingsProduct";
+import type { idShared } from "./id/shared";
+import type { idUser } from "./id/user";
+import type { idErrors, idLocale } from "./id";
+
+export type Locale = "id";
+
+export type LocaleDictionary = typeof idLocale;
+export type ErrorDictionary = typeof idErrors;
+export type CommonErrorDictionary = typeof idCommonErrors;
+export type SharedDictionary = typeof idShared;
+export type NavigationDictionary = typeof idNavigation;
+export type AuthDictionary = typeof idAuth;
+export type RoleDictionary = typeof idRole;
+export type UserDictionary = typeof idUser;
+export type MemberDictionary = typeof idMember;
+export type PositionDictionary = typeof idPosition;
+export type ProfileDictionary = typeof idProfile;
+export type OfficerDictionary = typeof idOfficer;
+export type SavingsProductDictionary = typeof idSavingsProduct;
+export type SavingsAccountDictionary = typeof idSavingsAccount;
+export type LoanProductDictionary = typeof idLoanProduct;
+export type ChartOfAccountDictionary = typeof idChartOfAccount;

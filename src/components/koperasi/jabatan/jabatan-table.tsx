@@ -1,19 +1,21 @@
 import * as React from "react";
+import { flexRender } from "@tanstack/react-table";
 import {
-  flexRender,
   getCoreRowModel,
   getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
 import { JabatanAddDialog } from "./jabatan-add-dialog";
 import { JabatanEditDialog } from "./jabatan-edit-dialog";
 import { JabatanDeleteDialog } from "./jabatan-delete-dialog";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
+import type { SortingState } from "@tanstack/react-table";
 
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import type { JabatanRecord } from "./types";
 
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { idPosition, idShared } from "@/locales";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import {
   Table,
@@ -87,13 +89,10 @@ export function JabatanTable({
   const columns: Array<ColumnDef<JabatanRecord>> = [
     {
       id: "index",
-      header: "No.",
-      cell: ({ row, table }) => {
+      header: idPosition.table.indexHeader,
+      cell: ({ row }) => {
         const index =
-          row.index +
-          1 +
-          table.getState().pagination.pageIndex *
-            table.getState().pagination.pageSize;
+          pagination.pageIndex * pagination.pageSize + row.index + 1;
         return (
           <span className="text-muted-foreground font-medium">{index}.</span>
         );
@@ -107,7 +106,7 @@ export function JabatanTable({
           className="p-0 hover:bg-transparent font-bold text-slate-900 justify-start cursor-pointer"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Nama Jabatan
+          {idPosition.table.nameHeader}
           <ArrowUpDown className="ml-2 h-4 w-4 text-muted-foreground" />
         </Button>
       ),
@@ -119,19 +118,19 @@ export function JabatanTable({
     },
     {
       accessorKey: "kategori",
-      header: "Kategori",
+      header: idPosition.table.categoryHeader,
       cell: ({ row }) => (
         <span className="text-sm">{row.original.kategori}</span>
       ),
     },
     {
       id: "multiple",
-      header: "Multiple",
+      header: idPosition.table.multipleHeader,
       cell: ({ row }) =>
         row.original.multiple ? (
-          <Badge variant={"green"}>Ya</Badge>
+          <Badge variant={"green"}>{idPosition.table.yes}</Badge>
         ) : (
-          <Badge variant={"destructive"}>Tidak</Badge>
+          <Badge variant={"destructive"}>{idPosition.table.no}</Badge>
         ),
     },
   ];
@@ -139,7 +138,7 @@ export function JabatanTable({
   if (canManage || canDelete) {
     columns.push({
       id: "actions",
-      header: "Action",
+      header: idPosition.table.actionsHeader,
       cell: ({ row }) => (
         <div className="flex items-center gap-2 justify-center">
           {canManage ? (
@@ -151,7 +150,7 @@ export function JabatanTable({
                 setEditing(row.original);
                 setEditOpen(true);
               }}
-              title="Edit"
+              title={idShared.actions.edit}
             >
               <Pencil className="h-4 w-4" />
             </Button>
@@ -166,7 +165,7 @@ export function JabatanTable({
                 setDeleting(row.original);
                 setDeleteOpen(true);
               }}
-              title="Hapus"
+              title={idShared.actions.delete}
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -250,7 +249,7 @@ export function JabatanTable({
                       colSpan={columns.length}
                       className="h-24 text-center"
                     >
-                      Tidak ada jabatan ditemukan.
+                      {idPosition.table.empty}
                     </TableCell>
                   </TableRow>
                 )}

@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { updatePhoto } from "@/services/profileService";
+import { getLocaleDictionary } from "@/locales";
 
 interface ProfileAvatarProps {
   user: {
@@ -16,6 +17,7 @@ interface ProfileAvatarProps {
 }
 
 export function ProfileAvatar({ user }: ProfileAvatarProps) {
+  const { profile } = getLocaleDictionary();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
@@ -23,7 +25,7 @@ export function ProfileAvatar({ user }: ProfileAvatarProps) {
   const mutation = useMutation({
     mutationFn: updatePhoto,
     onSuccess: () => {
-      toast.success("Foto profil berhasil diperbarui");
+      toast.success(profile.avatar.uploadSuccess);
       queryClient.invalidateQueries({ queryKey: ["profile"] });
       setError("");
       if (fileInputRef.current) {
@@ -32,8 +34,7 @@ export function ProfileAvatar({ user }: ProfileAvatarProps) {
     },
     onError: (err: any) => {
       const errorMessage =
-        err?.response?.data?.message ||
-        "Terjadi kesalahan saat mengunggah foto.";
+        err?.response?.data?.message || profile.avatar.uploadError;
       setError(errorMessage);
 
       if (fileInputRef.current) {
@@ -101,7 +102,9 @@ export function ProfileAvatar({ user }: ProfileAvatarProps) {
           ) : (
             <Camera className="w-4 h-4" />
           )}
-          {mutation.isPending ? "Mengupload..." : "Ubah Foto"}
+          {mutation.isPending
+            ? profile.avatar.uploading
+            : profile.avatar.changePhoto}
         </Button>
       </CardContent>
     </Card>

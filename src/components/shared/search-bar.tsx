@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { idShared } from "@/locales";
 
 interface SearchBarProps extends React.ComponentProps<"input"> {
   className?: string;
@@ -8,7 +9,7 @@ interface SearchBarProps extends React.ComponentProps<"input"> {
 
 export function SearchBar({
   className,
-  placeholder = "Search...",
+  placeholder = idShared.common.searchPlaceholder,
   ...props
 }: SearchBarProps) {
   return (

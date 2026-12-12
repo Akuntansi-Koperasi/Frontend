@@ -6,6 +6,7 @@ import type { AnggotaDropdownOption } from "@/services/anggotaService";
 import type { RoleOption } from "@/services/roleService";
 import type { UserFormErrors } from "@/services/userService";
 import { Button } from "@/components/ui/button";
+import { idUser } from "@/locales";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -82,7 +83,7 @@ export function UserAddDialog({
         resetForm();
       }
     } catch {
-      toast.error("Gagal mengaktifkan akun akses anggota");
+      toast.error(idUser.toasts.activateError);
     } finally {
       setIsLoading(false);
     }
@@ -105,10 +106,10 @@ export function UserAddDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Aktifkan Akun Akses Anggota
+              {idUser.dialogs.addTitle}
             </DialogTitle>
             <DialogDescription>
-              Silahkan pilih anggota dan peran
+              {idUser.dialogs.addDescription}
             </DialogDescription>
           </DialogHeader>
 
@@ -119,14 +120,14 @@ export function UserAddDialog({
                 htmlFor="anggota-select"
                 className="text-slate-600 font-medium"
               >
-                Anggota*
+                {idUser.dialogs.memberLabel}
               </Label>
               <Select value={anggotaId} onValueChange={setAnggotaId}>
                 <SelectTrigger
                   id="anggota-select"
                   className="h-auto min-h-12 cursor-pointer w-full px-4 py-3"
                 >
-                  <SelectValue placeholder="Pilih anggota" />
+                  <SelectValue placeholder={idUser.dialogs.memberPlaceholder} />
                 </SelectTrigger>
                 <SelectContent>
                   {anggotaOptions.map((anggota) => (
@@ -147,14 +148,14 @@ export function UserAddDialog({
                 htmlFor="peran-select"
                 className="text-slate-600 font-medium"
               >
-                Peran*
+                {idUser.dialogs.roleLabel}
               </Label>
               <Select value={peranId} onValueChange={setPeranId}>
                 <SelectTrigger
                   id="peran-select"
                   className="h-auto min-h-12 cursor-pointer w-full px-4 py-3"
                 >
-                  <SelectValue placeholder="Pilih Peran" />
+                  <SelectValue placeholder={idUser.dialogs.rolePlaceholder} />
                 </SelectTrigger>
                 <SelectContent>
                   {roleOptions.map((peran) => (
@@ -181,7 +182,7 @@ export function UserAddDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
-              Batal
+              {idUser.dialogs.cancel}
             </Button>
             <Button
               type="submit"
@@ -189,7 +190,7 @@ export function UserAddDialog({
               disabled={isLoading || !isFormValid}
             >
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Simpan
+              {idUser.dialogs.save}
             </Button>
           </DialogFooter>
         </DialogForm>

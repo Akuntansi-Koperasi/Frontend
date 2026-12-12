@@ -1,0 +1,45 @@
+// Teks presentasi modul Pengguna dalam Bahasa Indonesia
+// prettier-ignore
+export const idUser = {
+  page: {
+    title: "Manajemen Pengguna",
+    description: "Kelola akun pengguna sistem",
+    actionLabel: "Tambah Pengguna",
+    searchPlaceholder: "Cari pengguna...",
+  },
+  table: {
+    indexHeader: "No.",
+    nameHeader: "Pengguna",
+    roleHeader: "Peran",
+    actionsHeader: "Aksi",
+    empty: "Tidak ada pengguna ditemukan.",
+  },
+  dialogs: {
+    addTitle: "Aktifkan Akun Akses Anggota",
+    addDescription: "Silahkan pilih anggota dan peran",
+    memberLabel: "Anggota*",
+    memberPlaceholder: "Pilih anggota",
+    roleLabel: "Peran*",
+    rolePlaceholder: "Pilih Peran",
+    editTitle: "Edit User",
+    editDescription: "Silakan ubah data user",
+    memberReadonlyLabel: "Anggota",
+    selfRoleHint: "(Tidak dapat mengubah role sendiri)",
+    deleteTitle: "Hapus User?",
+    deleteDesc: (name?: string) => `Apakah Anda yakin ingin menghapus user ${name ?? ""}?`,
+    deleteWarning: "Tindakan ini tidak dapat dibatalkan dan user tidak akan bisa login lagi.",
+    deleteConfirm: "Ya, Hapus",
+    deleting: "Menghapus...",
+    cancel: "Batal",
+    save: "Simpan",
+  },
+  toasts: {
+    activateError: "Gagal mengaktifkan akun akses anggota",
+    createSuccess: "Pengguna berhasil ditambahkan",
+    createError: "Gagal menambahkan pengguna",
+    updateSuccess: "Pengguna berhasil diperbarui",
+    updateError: "Gagal memperbarui pengguna",
+    deleteSuccess: "Pengguna berhasil dihapus",
+    deleteError: "Gagal menghapus pengguna",
+  },
+};

@@ -9,6 +9,7 @@ import type {
 } from "./types";
 
 import { Button } from "@/components/ui/button";
+import { idOfficer } from "@/locales";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -142,16 +143,18 @@ export function PengurusEditDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Edit Pengurus Koperasi
+              {idOfficer.dialogs.editTitle}
             </DialogTitle>
             <DialogDescription>
-              Silakan ubah data pengurus koperasi
+              {idOfficer.dialogs.editDescription}
             </DialogDescription>
           </DialogHeader>
 
           <DialogBody className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label className="text-slate-600 font-medium">Anggota</Label>
+              <Label className="text-slate-600 font-medium">
+                {idOfficer.dialogs.memberLabel}
+              </Label>
               <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
                 <p className="font-medium text-slate-900">
                   {pengurus?.nama ?? "-"}
@@ -167,14 +170,16 @@ export function PengurusEditDialog({
                 htmlFor="edit-pengurus-jabatan"
                 className="text-slate-600 font-medium"
               >
-                Jabatan *
+                {idOfficer.dialogs.positionRequiredLabel}
               </Label>
               <Select value={jabatanId} onValueChange={setJabatanId}>
                 <SelectTrigger
                   id="edit-pengurus-jabatan"
                   className="h-auto min-h-12 w-full px-4 py-3 text-left"
                 >
-                  <SelectValue placeholder="Pilih jabatan" />
+                  <SelectValue
+                    placeholder={idOfficer.dialogs.positionPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {editJabatanOptions.map((jabatan) => (
@@ -198,14 +203,14 @@ export function PengurusEditDialog({
                   htmlFor="edit-pengurus-mulai"
                   className="text-slate-600 font-medium"
                 >
-                  Mulai Menjabat *
+                  {idOfficer.dialogs.startYearRequiredLabel}
                 </Label>
                 <Input
                   id="edit-pengurus-mulai"
                   type="number"
                   value={mulaiMenjabat}
                   onChange={(e) => setMulaiMenjabat(e.target.value)}
-                  placeholder="2025"
+                  placeholder={idOfficer.dialogs.startYearPlaceholder}
                   min="2000"
                   max={new Date().getFullYear() + 1}
                 />
@@ -218,14 +223,14 @@ export function PengurusEditDialog({
                   htmlFor="edit-pengurus-selesai"
                   className="text-slate-600 font-medium"
                 >
-                  Selesai Menjabat
+                  {idOfficer.dialogs.endYearLabel}
                 </Label>
                 <Input
                   id="edit-pengurus-selesai"
                   type="number"
                   value={selesaiMenjabat}
                   onChange={(e) => setSelesaiMenjabat(e.target.value)}
-                  placeholder="2026"
+                  placeholder={idOfficer.dialogs.endYearPlaceholder}
                   min="2000"
                   max="2099"
                 />
@@ -240,7 +245,7 @@ export function PengurusEditDialog({
                 htmlFor="edit-pengurus-status"
                 className="text-slate-600 font-medium"
               >
-                Status *
+                {idOfficer.dialogs.statusRequiredLabel}
               </Label>
               <Select
                 value={status}
@@ -252,11 +257,17 @@ export function PengurusEditDialog({
                   id="edit-pengurus-status"
                   className="h-auto min-h-12 w-full px-4 py-3 text-left"
                 >
-                  <SelectValue placeholder="Pilih status" />
+                  <SelectValue
+                    placeholder={idOfficer.dialogs.statusPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="aktif">Aktif</SelectItem>
-                  <SelectItem value="selesai">Selesai</SelectItem>
+                  <SelectItem value="aktif">
+                    {idOfficer.status.aktif}
+                  </SelectItem>
+                  <SelectItem value="selesai">
+                    {idOfficer.status.selesai}
+                  </SelectItem>
                 </SelectContent>
               </Select>
               {statusError ? (
@@ -280,7 +291,7 @@ export function PengurusEditDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
-              Batal
+              {idOfficer.dialogs.cancel}
             </Button>
             <Button
               type="submit"
@@ -288,7 +299,7 @@ export function PengurusEditDialog({
               disabled={isLoading || !isFormValid}
             >
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Simpan
+              {idOfficer.dialogs.save}
             </Button>
           </DialogFooter>
         </DialogForm>

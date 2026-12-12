@@ -9,6 +9,7 @@ import type {
 } from "./types";
 
 import { Button } from "@/components/ui/button";
+import { idOfficer } from "@/locales";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -120,10 +121,10 @@ export function PengurusAddDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Tambah Pengurus Koperasi
+              {idOfficer.dialogs.addTitle}
             </DialogTitle>
             <DialogDescription>
-              Silakan masukkan data pengurus koperasi
+              {idOfficer.dialogs.addDescription}
             </DialogDescription>
           </DialogHeader>
 
@@ -133,14 +134,16 @@ export function PengurusAddDialog({
                 htmlFor="pengurus-anggota"
                 className="text-slate-600 font-medium"
               >
-                Anggota *
+                {idOfficer.dialogs.memberRequiredLabel}
               </Label>
               <Select value={anggotaId} onValueChange={setAnggotaId}>
                 <SelectTrigger
                   id="pengurus-anggota"
                   className="h-auto min-h-12 w-full px-4 py-3 text-left"
                 >
-                  <SelectValue placeholder="Pilih anggota" />
+                  <SelectValue
+                    placeholder={idOfficer.dialogs.memberPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {anggotaOptions.map((anggota) => (
@@ -163,14 +166,16 @@ export function PengurusAddDialog({
                 htmlFor="pengurus-jabatan"
                 className="text-slate-600 font-medium"
               >
-                Jabatan *
+                {idOfficer.dialogs.positionRequiredLabel}
               </Label>
               <Select value={jabatanId} onValueChange={setJabatanId}>
                 <SelectTrigger
                   id="pengurus-jabatan"
                   className="h-auto min-h-12 w-full px-4 py-3 text-left"
                 >
-                  <SelectValue placeholder="Pilih jabatan" />
+                  <SelectValue
+                    placeholder={idOfficer.dialogs.positionPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {jabatanOptions.map((jabatan) => (
@@ -194,14 +199,14 @@ export function PengurusAddDialog({
                   htmlFor="pengurus-mulai"
                   className="text-slate-600 font-medium"
                 >
-                  Mulai Menjabat *
+                  {idOfficer.dialogs.startYearRequiredLabel}
                 </Label>
                 <Input
                   id="pengurus-mulai"
                   type="number"
                   value={mulaiMenjabat}
                   onChange={(e) => setMulaiMenjabat(e.target.value)}
-                  placeholder="2025"
+                  placeholder={idOfficer.dialogs.startYearPlaceholder}
                   min="2000"
                   max={new Date().getFullYear() + 1}
                 />
@@ -214,14 +219,14 @@ export function PengurusAddDialog({
                   htmlFor="pengurus-selesai"
                   className="text-slate-600 font-medium"
                 >
-                  Selesai Menjabat
+                  {idOfficer.dialogs.endYearLabel}
                 </Label>
                 <Input
                   id="pengurus-selesai"
                   type="number"
                   value={selesaiMenjabat}
                   onChange={(e) => setSelesaiMenjabat(e.target.value)}
-                  placeholder="2026"
+                  placeholder={idOfficer.dialogs.endYearPlaceholder}
                   min="2000"
                   max="2099"
                 />
@@ -236,7 +241,7 @@ export function PengurusAddDialog({
                 htmlFor="pengurus-status"
                 className="text-slate-600 font-medium"
               >
-                Status *
+                {idOfficer.dialogs.statusRequiredLabel}
               </Label>
               <Select
                 value={status}
@@ -248,11 +253,17 @@ export function PengurusAddDialog({
                   id="pengurus-status"
                   className="h-auto min-h-12 w-full px-4 py-3 text-left"
                 >
-                  <SelectValue placeholder="Pilih status" />
+                  <SelectValue
+                    placeholder={idOfficer.dialogs.statusPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="aktif">Aktif</SelectItem>
-                  <SelectItem value="selesai">Selesai</SelectItem>
+                  <SelectItem value="aktif">
+                    {idOfficer.status.aktif}
+                  </SelectItem>
+                  <SelectItem value="selesai">
+                    {idOfficer.status.selesai}
+                  </SelectItem>
                 </SelectContent>
               </Select>
               {statusError ? (
@@ -276,7 +287,7 @@ export function PengurusAddDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
-              Batal
+              {idOfficer.dialogs.cancel}
             </Button>
             <Button
               type="submit"
@@ -284,7 +295,7 @@ export function PengurusAddDialog({
               disabled={isLoading || !isFormValid}
             >
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Simpan
+              {idOfficer.dialogs.save}
             </Button>
           </DialogFooter>
         </DialogForm>

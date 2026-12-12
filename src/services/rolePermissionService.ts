@@ -11,7 +11,7 @@ type ApiRecordResponse<T> = {
 export type RolePermissionItem = {
   menu: string;
   class: string;
-  level: "lihat" | "modifikasi" | "admin";
+  level: "view" | "modify" | "admin";
 };
 
 export const getRolePermissions = createServerFn({ method: "GET" })
@@ -24,7 +24,7 @@ export const getRolePermissions = createServerFn({ method: "GET" })
           name: string;
           permissions: Array<RolePermissionItem>;
         }>
-      >(`/role/${data.roleId}/permissions`);
+      >(`/roles/${data.roleId}/permissions`);
 
       return response.data.data;
     } catch (err) {
@@ -56,7 +56,7 @@ export const updateRolePermissions = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     try {
       const response = await api.put<ApiRecordResponse<any>>(
-        `/role/${data.roleId}/permissions`,
+        `/roles/${data.roleId}/permissions`,
         {
           permissions: data.permissions,
         },

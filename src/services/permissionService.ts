@@ -26,11 +26,11 @@ export function getPermissionAccess(prefix: string): PermissionAccess {
 
   return {
     canView:
-      permissions.includes(`${prefix}.lihat`) ||
-      permissions.includes(`${prefix}.modifikasi`) ||
+      permissions.includes(`${prefix}.view`) ||
+      permissions.includes(`${prefix}.modify`) ||
       permissions.includes(`${prefix}.admin`),
     canManage:
-      permissions.includes(`${prefix}.modifikasi`) ||
+      permissions.includes(`${prefix}.modify`) ||
       permissions.includes(`${prefix}.admin`),
     canDelete: permissions.includes(`${prefix}.admin`),
   };

@@ -14,12 +14,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updatePassword } from "@/services/profileService";
+import { getLocaleDictionary } from "@/locales";
 
 interface ProfilePasswordProps {
   hasPassword: boolean;
 }
 
 export function ProfilePassword({ hasPassword }: ProfilePasswordProps) {
+  const { profile, shared } = getLocaleDictionary();
   const queryClient = useQueryClient();
 
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
@@ -42,8 +44,8 @@ export function ProfilePassword({ hasPassword }: ProfilePasswordProps) {
     onSuccess: () => {
       toast.success(
         hasPassword
-          ? "Kata sandi berhasil diperbarui"
-          : "Kata sandi berhasil dibuat",
+          ? profile.password.updateSuccess
+          : profile.password.createSuccess,
       );
       queryClient.invalidateQueries({ queryKey: ["profile"] });
       setCurrentPassword("");
@@ -56,7 +58,7 @@ export function ProfilePassword({ hasPassword }: ProfilePasswordProps) {
         setFieldErrors(error.response.data.errors);
       } else {
         toast.error(
-          error.response?.data?.message || "Gagal memproses kata sandi",
+          error.response?.data?.message || profile.password.updateError,
         );
       }
     },
@@ -84,15 +86,15 @@ export function ProfilePassword({ hasPassword }: ProfilePasswordProps) {
     const errors: Record<string, Array<string>> = {};
 
     if (hasPassword && !currentPassword) {
-      errors.current_password = ["Kata sandi saat ini harus diisi"];
+      errors.current_password = [profile.password.validation.currentRequired];
     }
 
     if (newPassword.length < 6) {
-      errors.password = ["Kata sandi minimal 6 karakter"];
+      errors.password = [profile.password.validation.minLength];
     }
 
     if (newPassword !== confirmPassword) {
-      errors.password_confirmation = ["Konfirmasi kata sandi tidak cocok"];
+      errors.password_confirmation = [profile.password.validation.mismatch];
     }
 
     if (Object.keys(errors).length > 0) {
@@ -116,7 +118,9 @@ export function ProfilePassword({ hasPassword }: ProfilePasswordProps) {
           ) : (
             <KeyRound className="w-4 h-4 text-slate-800" />
           )}
-          {hasPassword ? "Ganti Kata Sandi" : "Buat Kata Sandi"}
+          {hasPassword
+            ? profile.password.changeTitle
+            : profile.password.createTitle}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -129,7 +133,7 @@ export function ProfilePassword({ hasPassword }: ProfilePasswordProps) {
                   fieldErrors.current_password?.length ? "text-red-600" : ""
                 }
               >
-                Kata Sandi Saat Ini
+                {profile.password.currentPasswordLabel}
               </Label>
               <div className="relative">
                 <Input
@@ -143,7 +147,7 @@ export function ProfilePassword({ hasPassword }: ProfilePasswordProps) {
                       e.target.value,
                     )
                   }
-                  placeholder="Masukkan kata sandi lama"
+                  placeholder={profile.password.currentPasswordPlaceholder}
                   className={`pr-10 ${fieldErrors.current_password?.length ? "border-red-500 focus-visible:ring-red-200" : ""}`}
                 />
                 <Button
@@ -174,7 +178,7 @@ export function ProfilePassword({ hasPassword }: ProfilePasswordProps) {
               htmlFor="new-password"
               className={fieldErrors.password?.length ? "text-red-600" : ""}
             >
-              Kata Sandi Baru
+              {profile.password.newPasswordLabel}
             </Label>
             <div className="relative">
               <Input
@@ -184,7 +188,7 @@ export function ProfilePassword({ hasPassword }: ProfilePasswordProps) {
                 onChange={(e) =>
                   handleInputChange(setNewPassword, "password", e.target.value)
                 }
-                placeholder="Minimal 6 karakter"
+                placeholder={profile.password.newPasswordPlaceholder}
                 className={`pr-10 ${fieldErrors.password?.length ? "border-red-500 focus-visible:ring-red-200" : ""}`}
               />
               <Button
@@ -215,7 +219,7 @@ export function ProfilePassword({ hasPassword }: ProfilePasswordProps) {
                 fieldErrors.password_confirmation?.length ? "text-red-600" : ""
               }
             >
-              Konfirmasi Kata Sandi Baru
+              {profile.password.confirmPasswordLabel}
             </Label>
             <div className="relative">
               <Input
@@ -229,7 +233,7 @@ export function ProfilePassword({ hasPassword }: ProfilePasswordProps) {
                     e.target.value,
                   )
                 }
-                placeholder="Ulangi kata sandi baru"
+                placeholder={profile.password.confirmPasswordPlaceholder}
                 className={`pr-10 ${fieldErrors.password_confirmation?.length ? "border-red-500 focus-visible:ring-red-200" : ""}`}
               />
               <Button
@@ -268,10 +272,10 @@ export function ProfilePassword({ hasPassword }: ProfilePasswordProps) {
                 <KeyRound className="w-4 h-4 mr-2" />
               )}
               {mutation.isPending
-                ? "Menyimpan..."
+                ? shared.actions.saving
                 : hasPassword
-                  ? "Perbarui Kata Sandi"
-                  : "Simpan Kata Sandi"}
+                  ? profile.password.updateButton
+                  : profile.password.createButton}
             </Button>
           </div>
         </form>
