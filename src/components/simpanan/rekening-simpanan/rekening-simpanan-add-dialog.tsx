@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { idSavingsAccount } from "@/locales";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -91,24 +92,26 @@ export function RekeningSimpananAddDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Tambah Rekening Simpanan
+              {idSavingsAccount.dialogs.addTitle}
             </DialogTitle>
             <DialogDescription>
-              Silakan masukkan data rekening simpanan baru
+              {idSavingsAccount.dialogs.addDescription}
             </DialogDescription>
           </DialogHeader>
 
           <DialogBody className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="anggota" className="text-slate-600 font-medium">
-                Anggota*
+                {idSavingsAccount.dialogs.memberRequiredLabel}
               </Label>
               <Select value={anggotaId} onValueChange={setAnggotaId}>
                 <SelectTrigger
                   id="anggota"
                   className="h-auto min-h-12 cursor-pointer w-full px-4 py-3"
                 >
-                  <SelectValue placeholder="Pilih anggota" />
+                  <SelectValue
+                    placeholder={idSavingsAccount.dialogs.memberPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {anggotaOptions?.map((anggota) => (
@@ -122,14 +125,16 @@ export function RekeningSimpananAddDialog({
 
             <div className="grid gap-2">
               <Label htmlFor="produk" className="text-slate-600 font-medium">
-                Produk Simpanan*
+                {idSavingsAccount.dialogs.productRequiredLabel}
               </Label>
               <Select value={produkId} onValueChange={setProdukId}>
                 <SelectTrigger
                   id="produk"
                   className="h-auto min-h-12 cursor-pointer w-full px-4 py-3"
                 >
-                  <SelectValue placeholder="Pilih Produk Simpanan" />
+                  <SelectValue
+                    placeholder={idSavingsAccount.dialogs.productPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {produkOptions?.map((produk) => (
@@ -143,12 +148,12 @@ export function RekeningSimpananAddDialog({
 
             <div className="grid gap-2">
               <Label htmlFor="bunga" className="text-slate-600 font-medium">
-                Suku Bunga Tahunan (%)
+                {idSavingsAccount.dialogs.interestLabel}
               </Label>
               <Input
                 id="bunga"
                 type="number"
-                placeholder="Bunga dalam persen"
+                placeholder={idSavingsAccount.dialogs.interestPlaceholder}
                 value={bungaTahunan}
                 onChange={(e) => setBungaTahunan(e.target.value)}
                 step="0.01"
@@ -165,7 +170,7 @@ export function RekeningSimpananAddDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
-              Batal
+              {idSavingsAccount.dialogs.cancel}
             </Button>
             <Button
               type="submit"
@@ -173,7 +178,7 @@ export function RekeningSimpananAddDialog({
               disabled={isLoading || !isFormValid}
             >
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Simpan
+              {idSavingsAccount.dialogs.save}
             </Button>
           </DialogFooter>
         </DialogForm>

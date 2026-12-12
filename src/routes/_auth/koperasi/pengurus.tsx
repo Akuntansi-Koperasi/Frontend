@@ -15,6 +15,7 @@ import HeaderComp from "@/components/shared/header-comp";
 import { SearchBar } from "@/components/shared/search-bar";
 import { PengurusTable } from "@/components/koperasi/pengurus/pengurus-table";
 import { getPermissionAccess } from "@/services/permissionService";
+import { idOfficer } from "@/locales";
 
 import {
   akhiriPengurus,
@@ -158,11 +159,11 @@ function RouteComponent() {
     try {
       await createMutation.mutateAsync({ payload });
       setAddErrors(null);
-      toast.success("Pengurus berhasil ditambahkan");
+      toast.success(idOfficer.toasts.createSuccess);
       return true;
     } catch (err: any) {
-      setAddErrors(normalizeApiErrors(err, "Gagal menambahkan pengurus"));
-      toast.error(err?.message ?? "Gagal menambahkan pengurus");
+      setAddErrors(normalizeApiErrors(err, idOfficer.toasts.createError));
+      toast.error(err?.message ?? idOfficer.toasts.createError);
       return false;
     }
   };
@@ -173,11 +174,11 @@ function RouteComponent() {
     try {
       await updateMutation.mutateAsync({ id: payload.id, payload });
       setEditErrors(null);
-      toast.success("Pengurus berhasil diperbarui");
+      toast.success(idOfficer.toasts.updateSuccess);
       return true;
     } catch (err: any) {
-      setEditErrors(normalizeApiErrors(err, "Gagal memperbarui pengurus"));
-      toast.error(err?.message ?? "Gagal memperbarui pengurus");
+      setEditErrors(normalizeApiErrors(err, idOfficer.toasts.updateError));
+      toast.error(err?.message ?? idOfficer.toasts.updateError);
       return false;
     }
   };
@@ -185,10 +186,10 @@ function RouteComponent() {
   const handleDelete = async (id: number) => {
     try {
       await deleteMutation.mutateAsync({ id });
-      toast.success("Pengurus berhasil dihapus");
+      toast.success(idOfficer.toasts.deleteSuccess);
       return true;
     } catch (err: any) {
-      toast.error(err?.message ?? "Gagal menghapus pengurus");
+      toast.error(err?.message ?? idOfficer.toasts.deleteError);
       return false;
     }
   };
@@ -196,10 +197,10 @@ function RouteComponent() {
   const handleAkhiri = async (id: number) => {
     try {
       await finishMutation.mutateAsync({ id });
-      toast.success("Jabatan pengurus berhasil diakhiri");
+      toast.success(idOfficer.toasts.endSuccess);
       return true;
     } catch (err: any) {
-      toast.error(err?.message ?? "Gagal mengakhiri jabatan pengurus");
+      toast.error(err?.message ?? idOfficer.toasts.endError);
       return false;
     }
   };
@@ -235,15 +236,15 @@ function RouteComponent() {
   return (
     <>
       <HeaderComp
-        title="Manajemen Pengurus Koperasi"
-        description="Kelola anggota pengurus koperasi"
+        title={idOfficer.page.title}
+        description={idOfficer.page.description}
         icon={<Plus />}
-        actionLabel={canManage ? "Tambah Struktur" : undefined}
+        actionLabel={canManage ? idOfficer.page.actionLabel : undefined}
         onAction={canManage ? () => setAddOpen(true) : undefined}
       />
 
       <SearchBar
-        placeholder="Cari nama pengurus..."
+        placeholder={idOfficer.page.searchPlaceholder}
         className="mb-4"
         value={search.search ?? ""}
         onChange={(event) => handleSearchChange(event.target.value)}

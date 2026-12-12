@@ -1,16 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import HeaderComp from "@/components/shared/header-comp";
+import { getLocaleDictionary } from "@/locales";
 
 export const Route = createFileRoute("/_auth/simpan-pinjam/transaksi-anggota")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
+  const { shared } = getLocaleDictionary();
   return (
     <>
       <HeaderComp
-        title="Rekapitulasi Simpanan"
-        description="Kelola akun akses koperasi"
+        title={shared.pages.transaksiAnggota.title}
+        description={shared.pages.transaksiAnggota.description}
       />
     </>
   );

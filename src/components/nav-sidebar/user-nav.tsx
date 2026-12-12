@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { switchKoperasi } from "@/services/profileService";
 import { logout as logoutFn } from "@/services/authService";
+import { idNavigation } from "@/locales";
 
 function getKoperasiList(): Array<Koperasi> {
   try {
@@ -109,9 +110,9 @@ export function UserNav() {
   const logout = async () => {
     try {
       await logoutServerFn();
-      toast.success("Logout berhasil!");
+      toast.success(idNavigation.userNav.logoutSuccess);
     } catch (err: any) {
-      const msg = err?.message || "Logout gagal. Coba lagi.";
+      const msg = err?.message || idNavigation.userNav.logoutError;
       toast.error(msg);
     }
     queryClient.removeQueries({
@@ -162,7 +163,7 @@ export function UserNav() {
             <DropdownMenuSeparator />
             <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
               {user?.nama ? (
-                "Pindah Koperasi"
+                idNavigation.userNav.switchCooperative
               ) : (
                 <div className="h-3 w-20 rounded bg-slate-200 animate-pulse" />
               )}
@@ -194,7 +195,7 @@ export function UserNav() {
           <Link to="/profile" className="w-full cursor-pointer">
             <DropdownMenuItem className="cursor-pointer">
               <UserIcon className="mr-2 h-4 w-4" />
-              <span>Profile</span>
+              <span>{idNavigation.userNav.profile}</span>
             </DropdownMenuItem>
           </Link>
         </DropdownMenuGroup>
@@ -206,7 +207,7 @@ export function UserNav() {
           }}
         >
           <LogOut className="mr-2 h-4 w-4" />
-          <span>Log out</span>
+          <span>{idNavigation.userNav.logout}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

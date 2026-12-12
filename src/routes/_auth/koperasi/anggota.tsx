@@ -20,6 +20,7 @@ import {
 } from "@/services/anggotaService";
 import { getRoleDropdown } from "@/services/roleService";
 import { getPermissionAccess } from "@/services/permissionService";
+import { idMember } from "@/locales";
 
 export const Route = createFileRoute("/_auth/koperasi/anggota")({
   validateSearch: z.object({
@@ -128,11 +129,11 @@ function RouteComponent() {
     try {
       await createMutation.mutateAsync({ payload });
       setAddErrors(null);
-      toast.success("Anggota berhasil ditambahkan");
+      toast.success(idMember.toasts.createSuccess);
       return true;
     } catch (err: any) {
-      setAddErrors(normalizeApiErrors(err, "Gagal menambahkan anggota"));
-      toast.error(err?.message ?? "Gagal menambahkan anggota");
+      setAddErrors(normalizeApiErrors(err, idMember.toasts.createError));
+      toast.error(err?.message ?? idMember.toasts.createError);
       return false;
     }
   };
@@ -141,11 +142,11 @@ function RouteComponent() {
     try {
       await updateMutation.mutateAsync({ id: payload.id, payload });
       setEditErrors(null);
-      toast.success("Data anggota berhasil diperbarui");
+      toast.success(idMember.toasts.updateSuccess);
       return true;
     } catch (err: any) {
-      setEditErrors(normalizeApiErrors(err, "Gagal memperbarui anggota"));
-      toast.error(err?.message ?? "Gagal memperbarui anggota");
+      setEditErrors(normalizeApiErrors(err, idMember.toasts.updateError));
+      toast.error(err?.message ?? idMember.toasts.updateError);
       return false;
     }
   };
@@ -153,10 +154,10 @@ function RouteComponent() {
   const handleDelete = async (id: number) => {
     try {
       await deleteMutation.mutateAsync({ id });
-      toast.success("Anggota berhasil dihapus");
+      toast.success(idMember.toasts.deleteSuccess);
       return true;
     } catch (err: any) {
-      toast.error(err?.message ?? "Gagal menghapus anggota");
+      toast.error(err?.message ?? idMember.toasts.deleteError);
       return false;
     }
   };
@@ -170,10 +171,10 @@ function RouteComponent() {
   }) => {
     try {
       await activateMutation.mutateAsync({ id, roleId });
-      toast.success("Akun akses anggota berhasil diaktifkan");
+      toast.success(idMember.toasts.activateSuccess);
       return true;
     } catch (err: any) {
-      toast.error(err?.message ?? "Gagal mengaktifkan akun akses anggota");
+      toast.error(err?.message ?? idMember.toasts.activateError);
       return false;
     }
   };
@@ -188,7 +189,7 @@ function RouteComponent() {
     const current = anggotaQuery.data?.data.find((item) => item.id === id);
 
     if (!current) {
-      toast.error("Data anggota tidak ditemukan");
+      toast.error(idMember.toasts.notFound);
       return false;
     }
 
@@ -207,10 +208,10 @@ function RouteComponent() {
           status: "keluar",
         },
       });
-      toast.success("Anggota berhasil dikeluarkan");
+      toast.success(idMember.toasts.exitSuccess);
       return true;
     } catch (err: any) {
-      toast.error(err?.message ?? "Gagal mengeluarkan anggota");
+      toast.error(err?.message ?? idMember.toasts.exitError);
       return false;
     }
   };
@@ -237,10 +238,10 @@ function RouteComponent() {
   return (
     <>
       <HeaderComp
-        title="Manajemen Anggota"
-        description="Kelola anggota koperasi"
+        title={idMember.page.title}
+        description={idMember.page.description}
         icon={<Plus />}
-        actionLabel={canManage ? "Tambah Anggota" : undefined}
+        actionLabel={canManage ? idMember.page.actionLabel : undefined}
         onAction={canManage ? () => setOpenAdd(true) : undefined}
       />
 
@@ -255,7 +256,7 @@ function RouteComponent() {
       />
 
       <SearchBar
-        placeholder="Cari anggota..."
+        placeholder={idMember.page.searchPlaceholder}
         className="mb-4"
         value={search.search ?? ""}
         onChange={(event) => handleSearchChange(event.target.value)}

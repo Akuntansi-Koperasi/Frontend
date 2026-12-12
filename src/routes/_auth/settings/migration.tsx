@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { getLocaleDictionary } from "@/locales";
 
 export const Route = createFileRoute("/_auth/settings/migration")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  return <div>Hello "/_auth/settings/migration"!</div>;
+  const { shared } = getLocaleDictionary();
+  return <div>{shared.pages.migration.greeting}</div>;
 }

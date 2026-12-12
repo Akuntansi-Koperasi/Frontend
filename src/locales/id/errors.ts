@@ -5,6 +5,8 @@ export const idCommonErrors = {
     // Rate Limiting & Infrastruktur
     "Too many requests, please try again later": "Terlalu banyak permintaan. Mohon tunggu beberapa saat sebelum mencoba lagi.",
     "An unexpected error occurred": "Terjadi kendala internal pada server. Silakan coba beberapa saat lagi.",
+    "Network Error": "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.",
+    "Request Timeout": "Waktu permintaan habis. Silakan coba lagi.",
 
     // Validasi & Permintaan
     "Validation failed": "Data yang dimasukkan belum sesuai. Silakan periksa kembali.",
@@ -163,6 +165,8 @@ export const idCommonErrors = {
     NOT_FOUND: "Data yang diminta tidak ditemukan.",
     RATE_LIMIT_EXCEEDED: "Terlalu banyak permintaan. Mohon tunggu beberapa saat sebelum mencoba lagi.",
     INTERNAL_ERROR: "Terjadi kendala internal pada server. Silakan coba beberapa saat lagi.",
+    NETWORK_ERROR: "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.",
+    TIMEOUT: "Waktu permintaan habis. Silakan coba lagi.",
   } as Record<string, string>,
 
   httpStatus: {

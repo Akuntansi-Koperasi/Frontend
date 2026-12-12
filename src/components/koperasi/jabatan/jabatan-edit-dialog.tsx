@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { idPosition } from "@/locales";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -102,9 +103,11 @@ export function JabatanEditDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Edit Jabatan
+              {idPosition.dialogs.editTitle}
             </DialogTitle>
-            <DialogDescription>Silakan ubah data jabatan</DialogDescription>
+            <DialogDescription>
+              {idPosition.dialogs.editDescription}
+            </DialogDescription>
           </DialogHeader>
 
           <DialogBody className="grid gap-4 py-4">
@@ -113,13 +116,13 @@ export function JabatanEditDialog({
                 htmlFor="edit-jabatan-nama"
                 className="text-slate-600 font-medium"
               >
-                Nama Jabatan*
+                {idPosition.dialogs.nameLabel}
               </Label>
               <Input
                 id="edit-jabatan-nama"
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
-                placeholder="Masukkan nama"
+                placeholder={idPosition.dialogs.namePlaceholder}
                 className="h-auto min-h-12 w-full px-4 py-3"
               />
               {namaError ? (
@@ -132,20 +135,30 @@ export function JabatanEditDialog({
                 htmlFor="edit-jabatan-kategori"
                 className="text-slate-600 font-medium"
               >
-                Kategori*
+                {idPosition.dialogs.categoryLabel}
               </Label>
               <Select value={kategori} onValueChange={(v) => setKategori(v)}>
                 <SelectTrigger
                   id="edit-jabatan-kategori"
                   className="h-auto min-h-12 w-full px-4 py-3 text-left"
                 >
-                  <SelectValue placeholder="Pilih Kategori" />
+                  <SelectValue
+                    placeholder={idPosition.dialogs.categoryPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ketua">Ketua</SelectItem>
-                  <SelectItem value="sekretaris">Sekretaris</SelectItem>
-                  <SelectItem value="bendahara">Bendahara</SelectItem>
-                  <SelectItem value="lain-lain">Lain-lain</SelectItem>
+                  <SelectItem value="ketua">
+                    {idPosition.categories.ketua}
+                  </SelectItem>
+                  <SelectItem value="sekretaris">
+                    {idPosition.categories.sekretaris}
+                  </SelectItem>
+                  <SelectItem value="bendahara">
+                    {idPosition.categories.bendahara}
+                  </SelectItem>
+                  <SelectItem value="lain-lain">
+                    {idPosition.categories.lainLain}
+                  </SelectItem>
                 </SelectContent>
               </Select>
               {kategoriError ? (
@@ -160,7 +173,7 @@ export function JabatanEditDialog({
                 onCheckedChange={(v) => setMultiple(Boolean(v))}
               />
               <Label htmlFor="edit-jabatan-multiple" className="font-medium">
-                Multiple
+                {idPosition.dialogs.multipleLabel}
               </Label>
             </div>
 
@@ -180,7 +193,7 @@ export function JabatanEditDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
-              Batal
+              {idPosition.dialogs.cancel}
             </Button>
             <Button
               type="submit"

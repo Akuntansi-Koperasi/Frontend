@@ -1,5 +1,6 @@
 import { Bell } from "lucide-react";
 import { Button } from "../ui/button";
+import { idNavigation } from "@/locales";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,7 +23,9 @@ const Notifications = () => {
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Fitur Segera Hadir</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            {idNavigation.notifications.comingSoon}
+          </DropdownMenuLabel>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

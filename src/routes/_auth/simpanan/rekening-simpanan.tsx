@@ -19,6 +19,7 @@ import {
   updateRekeningSimpanan,
 } from "@/services/rekeningSimpananService";
 import { getPermissionAccess } from "@/services/permissionService";
+import { idSavingsAccount } from "@/locales";
 
 const rekeningSimpananSearchSchema = z.object({
   page: z.number().int().positive().catch(1),
@@ -124,7 +125,7 @@ function RouteComponent() {
   }) => {
     try {
       await createMutation.mutateAsync({ payload });
-      toast.success("Rekening simpanan berhasil ditambahkan");
+      toast.success(idSavingsAccount.toasts.createSuccess);
       setAddOpen(false);
       return true;
     } catch (err: any) {
@@ -141,7 +142,7 @@ function RouteComponent() {
   }) => {
     try {
       await updateMutation.mutateAsync({ id: payload.id, payload });
-      toast.success("Rekening simpanan berhasil diperbarui");
+      toast.success(idSavingsAccount.toasts.updateSuccess);
       return true;
     } catch (err: any) {
       toast.error(err?.message ?? "Gagal memperbarui rekening simpanan");
@@ -152,7 +153,7 @@ function RouteComponent() {
   const handleDelete = async (id: number) => {
     try {
       await deleteMutation.mutateAsync({ id });
-      toast.success("Rekening simpanan berhasil dihapus");
+      toast.success(idSavingsAccount.toasts.deleteSuccess);
       return true;
     } catch (err: any) {
       toast.error(err?.message ?? "Gagal menghapus rekening simpanan");
@@ -179,15 +180,15 @@ function RouteComponent() {
   return (
     <>
       <HeaderComp
-        title="Rekening Simpanan"
-        description="Kelola rekening simpanan"
+        title={idSavingsAccount.page.title}
+        description={idSavingsAccount.page.description}
         icon={<Plus />}
-        actionLabel={canManage ? "Tambah Rekening" : undefined}
+        actionLabel={canManage ? idSavingsAccount.page.actionLabel : undefined}
         onAction={canManage ? () => setAddOpen(true) : undefined}
       />
 
       <SearchBar
-        placeholder="Cari rekening simpanan..."
+        placeholder={idSavingsAccount.page.searchPlaceholder}
         className="mb-4"
         value={search.search ?? ""}
         onChange={(event) => handleSearchChange(event.target.value)}

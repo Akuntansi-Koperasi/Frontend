@@ -11,6 +11,7 @@ import type {
 
 import { Card, CardContent } from "@/components/ui/card";
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { idRole } from "@/locales";
 import {
   Select,
   SelectContent,
@@ -28,10 +29,10 @@ import {
 } from "@/components/ui/table";
 
 const DEFAULT_LEVEL_OPTIONS: Array<{ id: PermissionLevel; label: string }> = [
-  { id: "no_access", label: "Tanpa Akses" },
-  { id: "view", label: "Lihat" },
-  { id: "modify", label: "Modifikasi" },
-  { id: "admin", label: "Admin" },
+  { id: "no_access", label: idRole.levels.no_access },
+  { id: "view", label: idRole.levels.view },
+  { id: "modify", label: idRole.levels.modify },
+  { id: "admin", label: idRole.levels.admin },
 ];
 
 interface PermissionsTableProps {
@@ -64,7 +65,7 @@ export function PermissionsTable({
   const columns: Array<ColumnDef<PermissionMenuItem>> = [
     {
       id: "index",
-      header: "No.",
+      header: idRole.table.indexHeader,
       cell: ({ row }) => (
         <span className="text-muted-foreground font-medium">
           {pagination.pageIndex * pagination.pageSize + row.index + 1}.
@@ -73,7 +74,7 @@ export function PermissionsTable({
     },
     {
       accessorKey: "label",
-      header: "Menu",
+      header: idRole.table.menuHeader,
       cell: ({ row }) => (
         <span className="font-semibold text-slate-900 text-sm">
           {row.original.label}
@@ -82,7 +83,7 @@ export function PermissionsTable({
     },
     {
       id: "level",
-      header: "Izin",
+      header: idRole.table.permissionHeader,
       cell: ({ row }) => (
         <div className="flex justify-center">
           <Select
@@ -95,7 +96,7 @@ export function PermissionsTable({
               className="h-9 w-auto min-w-fit bg-white cursor-pointer text-sm"
               disabled={disabled}
             >
-              <SelectValue placeholder="Pilih level" />
+              <SelectValue placeholder={idRole.table.levelPlaceholder} />
             </SelectTrigger>
             <SelectContent>
               {levelOptions.map((opt) => (
@@ -164,7 +165,7 @@ export function PermissionsTable({
             ) : (
               <TableRow>
                 <TableCell colSpan={3} className="h-24 text-center">
-                  Tidak ada menu ditemukan.
+                  {idRole.table.emptyMenus}
                 </TableCell>
               </TableRow>
             )}

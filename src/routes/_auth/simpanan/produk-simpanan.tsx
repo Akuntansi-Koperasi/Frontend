@@ -15,6 +15,7 @@ import {
   updateProdukSimpanan,
 } from "@/services/produkSimpananService";
 import { getPermissionAccess } from "@/services/permissionService";
+import { idSavingsProduct } from "@/locales";
 
 import HeaderComp from "@/components/shared/header-comp";
 import { SearchBar } from "@/components/shared/search-bar";
@@ -123,7 +124,7 @@ function RouteComponent() {
     try {
       await createMutation.mutateAsync({ payload });
       setAddErrors(null);
-      toast.success("Produk simpanan berhasil ditambahkan");
+      toast.success(idSavingsProduct.toasts.createSuccess);
       return true;
     } catch (err: any) {
       setAddErrors(
@@ -139,7 +140,7 @@ function RouteComponent() {
       const { id, ...rest } = payload;
       await updateMutation.mutateAsync({ id, payload: rest });
       setEditErrors(null);
-      toast.success("Produk simpanan berhasil diperbarui");
+      toast.success(idSavingsProduct.toasts.updateSuccess);
       return true;
     } catch (err: any) {
       setEditErrors(
@@ -153,7 +154,7 @@ function RouteComponent() {
   const handleDelete = async (id: number) => {
     try {
       await deleteMutation.mutateAsync({ id });
-      toast.success("Produk simpanan berhasil dihapus");
+      toast.success(idSavingsProduct.toasts.deleteSuccess);
     } catch (err: any) {
       toast.error(err?.message ?? "Gagal menghapus produk simpanan");
     }
@@ -190,14 +191,14 @@ function RouteComponent() {
   return (
     <>
       <HeaderComp
-        title="Manajemen Produk Simpanan"
-        description="Kelola produk simpanan"
+        title={idSavingsProduct.page.title}
+        description={idSavingsProduct.page.description}
         icon={<Plus />}
-        actionLabel={canManage ? "Tambah Simpanan" : undefined}
+        actionLabel={canManage ? idSavingsProduct.page.actionLabel : undefined}
         onAction={canManage ? () => setAddOpen(true) : undefined}
       />
       <SearchBar
-        placeholder="Cari produk simpanan..."
+        placeholder={idSavingsProduct.page.searchPlaceholder}
         className="mb-4"
         value={search.search ?? ""}
         onChange={(event) => handleSearchChange(event.target.value)}

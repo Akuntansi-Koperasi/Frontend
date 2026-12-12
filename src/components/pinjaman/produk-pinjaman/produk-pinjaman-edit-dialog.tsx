@@ -29,6 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getLocaleDictionary } from "@/locales";
 
 interface ProdukPinjamanEditDialogProps {
   open: boolean;
@@ -45,6 +46,7 @@ export function ProdukPinjamanEditDialog({
   produk,
   errors,
 }: ProdukPinjamanEditDialogProps) {
+  const { loanProduct, shared } = getLocaleDictionary();
   const [nama, setNama] = React.useState("");
   const [jenis, setJenis] = React.useState<JenisPinjaman>("Menurun");
   const [periode, setPeriode] = React.useState<PeriodePinjaman>("Harian");
@@ -88,7 +90,7 @@ export function ProdukPinjamanEditDialog({
     if (!produk) return;
 
     if (!isFormValid) {
-      toast.error("Semua field wajib harus diisi");
+      toast.error(loanProduct.validation.requiredFields);
       return;
     }
 
@@ -123,23 +125,23 @@ export function ProdukPinjamanEditDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Edit Produk Pinjaman
+              {loanProduct.editDialog.title}
             </DialogTitle>
             <DialogDescription>
-              Silakan ubah data produk pinjaman
+              {loanProduct.editDialog.description}
             </DialogDescription>
           </DialogHeader>
 
           <DialogBody className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="nama" className="text-slate-600 font-medium">
-                Nama *
+                {loanProduct.editDialog.nameLabel}
               </Label>
               <Input
                 id="nama"
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
-                placeholder="Masukkan Nama"
+                placeholder={loanProduct.editDialog.namePlaceholder}
                 className="h-auto min-h-12 w-full px-4 py-3"
               />
               {namaError ? (
@@ -149,7 +151,7 @@ export function ProdukPinjamanEditDialog({
 
             <div className="grid gap-2">
               <Label htmlFor="jenis" className="text-slate-600 font-medium">
-                Jenis Pinjaman *
+                {loanProduct.editDialog.typeLabel}
               </Label>
               <Select
                 value={jenis}
@@ -159,7 +161,9 @@ export function ProdukPinjamanEditDialog({
                   id="jenis"
                   className="h-auto min-h-12 cursor-pointer w-full px-4 py-3"
                 >
-                  <SelectValue placeholder="Pilih Jenis Pinjaman" />
+                  <SelectValue
+                    placeholder={loanProduct.editDialog.typePlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {JENIS_PINJAMAN.map((item) => (
@@ -176,7 +180,7 @@ export function ProdukPinjamanEditDialog({
 
             <div className="grid gap-2">
               <Label htmlFor="periode" className="text-slate-600 font-medium">
-                Jenis Periode Pinjaman *
+                {loanProduct.editDialog.periodLabel}
               </Label>
               <Select
                 value={periode}
@@ -186,7 +190,9 @@ export function ProdukPinjamanEditDialog({
                   id="periode"
                   className="h-auto min-h-12 cursor-pointer w-full px-4 py-3"
                 >
-                  <SelectValue placeholder="Pilih Periode Pinjaman" />
+                  <SelectValue
+                    placeholder={loanProduct.editDialog.periodPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {PERIODE_PINJAMAN.map((item) => (
@@ -203,7 +209,7 @@ export function ProdukPinjamanEditDialog({
 
             <div className="grid gap-2">
               <Label htmlFor="bunga" className="text-slate-600 font-medium">
-                Suku Bunga Tahunan (%) *
+                {loanProduct.editDialog.interestLabel}
               </Label>
               <Input
                 id="bunga"
@@ -223,7 +229,7 @@ export function ProdukPinjamanEditDialog({
                 htmlFor="keterangan"
                 className="text-slate-600 font-medium"
               >
-                Keterangan
+                {loanProduct.editDialog.descriptionLabel}
               </Label>
               <textarea
                 id="keterangan"
@@ -257,7 +263,7 @@ export function ProdukPinjamanEditDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
-              Batal
+              {shared.actions.cancel}
             </Button>
             <Button
               type="submit"
@@ -265,7 +271,7 @@ export function ProdukPinjamanEditDialog({
               disabled={isLoading || !isFormValid}
             >
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Simpan
+              {shared.actions.save}
             </Button>
           </DialogFooter>
         </DialogForm>

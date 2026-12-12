@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { idOfficer } from "@/locales";
 
 interface PengurusDeleteDialogProps {
   open: boolean;
@@ -34,11 +35,10 @@ export function PengurusDeleteDialog({
         <AlertDialogHeader>
           <div className="flex items-center gap-2 text-rose-600">
             <AlertTriangle className="h-5 w-5" />
-            <AlertDialogTitle>Hapus data pengurus koperasi?</AlertDialogTitle>
+            <AlertDialogTitle>{idOfficer.dialogs.deleteTitle}</AlertDialogTitle>
           </div>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat
-            dibatalkan.
+            {idOfficer.dialogs.deleteDescription}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -46,7 +46,7 @@ export function PengurusDeleteDialog({
             disabled={isDeleting}
             className="md:w-[50%] w-full bg-slate-900 text-white hover:text-white hover:bg-slate-800 h-12 cursor-pointer"
           >
-            Batal
+            {idOfficer.dialogs.cancel}
           </AlertDialogCancel>
           <AlertDialogAction
             className="bg-rose-600 hover:bg-rose-700 md:w-[50%] w-full h-12 cursor-pointer"
@@ -59,10 +59,10 @@ export function PengurusDeleteDialog({
             {isDeleting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Menghapus...
+                {idOfficer.dialogs.deleting}
               </>
             ) : (
-              "Ya, Hapus"
+              idOfficer.dialogs.deleteConfirm
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

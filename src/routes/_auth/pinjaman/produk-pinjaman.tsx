@@ -15,6 +15,7 @@ import { ProdukPinjamanTable } from "@/components/pinjaman/produk-pinjaman/produ
 import HeaderComp from "@/components/shared/header-comp";
 import { SearchBar } from "@/components/shared/search-bar";
 import { getPermissionAccess } from "@/services/permissionService";
+import { idLoanProduct } from "@/locales";
 import {
   createProdukPinjaman,
   deleteProdukPinjaman,
@@ -126,13 +127,11 @@ function RouteComponent() {
     try {
       await createMutation.mutateAsync({ payload });
       setAddErrors(null);
-      toast.success("Produk pinjaman berhasil ditambahkan");
+      toast.success(idLoanProduct.toasts.createSuccess);
       return true;
     } catch (err: any) {
-      setAddErrors(
-        normalizeApiErrors(err, "Gagal menambahkan produk pinjaman"),
-      );
-      toast.error(err?.message ?? "Gagal menambahkan produk pinjaman");
+      setAddErrors(normalizeApiErrors(err, idLoanProduct.toasts.createError));
+      toast.error(err?.message ?? idLoanProduct.toasts.createError);
       return false;
     }
   };
@@ -142,13 +141,11 @@ function RouteComponent() {
       const { id, ...rest } = payload;
       await updateMutation.mutateAsync({ id, payload: rest });
       setEditErrors(null);
-      toast.success("Produk pinjaman berhasil diperbarui");
+      toast.success(idLoanProduct.toasts.updateSuccess);
       return true;
     } catch (err: any) {
-      setEditErrors(
-        normalizeApiErrors(err, "Gagal memperbarui produk pinjaman"),
-      );
-      toast.error(err?.message ?? "Gagal memperbarui produk pinjaman");
+      setEditErrors(normalizeApiErrors(err, idLoanProduct.toasts.updateError));
+      toast.error(err?.message ?? idLoanProduct.toasts.updateError);
       return false;
     }
   };
@@ -156,9 +153,9 @@ function RouteComponent() {
   const handleDelete = async (id: number) => {
     try {
       await deleteMutation.mutateAsync({ id });
-      toast.success("Produk pinjaman berhasil dihapus");
+      toast.success(idLoanProduct.toasts.deleteSuccess);
     } catch (err: any) {
-      toast.error(err?.message ?? "Gagal menghapus produk pinjaman");
+      toast.error(err?.message ?? idLoanProduct.toasts.deleteError);
     }
   };
 
@@ -193,15 +190,15 @@ function RouteComponent() {
   return (
     <>
       <HeaderComp
-        title="Manajemen Produk Pinjaman"
-        description="Kelola produk pinjaman"
+        title={idLoanProduct.page.title}
+        description={idLoanProduct.page.description}
         icon={<Plus />}
-        actionLabel={canManage ? "Tambah Produk" : undefined}
+        actionLabel={canManage ? idLoanProduct.page.actionLabel : undefined}
         onAction={canManage ? () => setAddOpen(true) : undefined}
       />
 
       <SearchBar
-        placeholder="Cari produk pinjaman..."
+        placeholder={idLoanProduct.page.searchPlaceholder}
         className="mb-4"
         value={search.search ?? ""}
         onChange={(event) => handleSearchChange(event.target.value)}

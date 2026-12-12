@@ -16,6 +16,7 @@ import type { SortingState } from "@tanstack/react-table";
 import type { RoleRecord } from "./types";
 
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { idRole } from "@/locales";
 import {
   Table,
   TableBody,
@@ -79,7 +80,7 @@ export function RolesTable({
   const columns: Array<ColumnDef<RoleRecord>> = [
     {
       id: "index",
-      header: "No.",
+      header: idRole.table.indexHeader,
       cell: ({ row }) => {
         const index =
           pagination.pageIndex * pagination.pageSize + row.index + 1;
@@ -96,7 +97,7 @@ export function RolesTable({
           className="p-0 hover:bg-transparent font-bold text-slate-900 justify-start cursor-pointer"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Nama Peran
+          {idRole.table.nameHeader}
           <ArrowUpDown className="ml-2 h-4 w-4 text-muted-foreground" />
         </Button>
       ),
@@ -108,7 +109,7 @@ export function RolesTable({
     },
     {
       id: "permission",
-      header: "Permission",
+      header: idRole.table.permissionHeader,
       cell: ({ row }) => (
         <div className="flex items-center justify-center">
           {canManage ? (
@@ -117,7 +118,7 @@ export function RolesTable({
               size="icon"
               asChild
               className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50 cursor-pointer"
-              title="Lihat / Atur Hak Akses"
+              title={idRole.table.permissionsTooltip}
             >
               <Link
                 to="/settings/permissions/$roleId"
@@ -133,7 +134,7 @@ export function RolesTable({
     },
     {
       id: "actions",
-      header: "Action",
+      header: idRole.table.actionsHeader,
       cell: ({ row }) => (
         <div className="flex items-center gap-2 justify-center">
           {canManage ? (
@@ -142,7 +143,7 @@ export function RolesTable({
               size="icon"
               className="h-8 w-8 text-amber-500 hover:text-amber-600 hover:bg-amber-50 cursor-pointer"
               onClick={() => setRoleToEdit(row.original)}
-              title="Edit"
+              title={idRole.table.editTooltip}
             >
               <Pencil className="h-4 w-4" />
             </Button>
@@ -154,7 +155,7 @@ export function RolesTable({
               size="icon"
               className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
               onClick={() => setRoleToDelete(row.original)}
-              title="Hapus"
+              title={idRole.table.deleteTooltip}
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -244,7 +245,7 @@ export function RolesTable({
                       colSpan={columns.length}
                       className="h-24 text-center"
                     >
-                      Tidak ada peran ditemukan.
+                      {idRole.table.empty}
                     </TableCell>
                   </TableRow>
                 )}

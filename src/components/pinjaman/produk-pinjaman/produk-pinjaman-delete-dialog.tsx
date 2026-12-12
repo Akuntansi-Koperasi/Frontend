@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { getLocaleDictionary } from "@/locales";
 
 interface ProdukPinjamanDeleteDialogProps {
   open: boolean;
@@ -26,17 +27,19 @@ export function ProdukPinjamanDeleteDialog({
   produk,
   isDeleting = false,
 }: ProdukPinjamanDeleteDialogProps) {
+  const { loanProduct, shared } = getLocaleDictionary();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <div className="flex items-center gap-2 text-rose-600">
             <AlertTriangle className="h-5 w-5" />
-            <AlertDialogTitle>Hapus Data Produk Pinjaman?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {loanProduct.deleteDialog.title}
+            </AlertDialogTitle>
           </div>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat
-            dibatalkan.
+            {loanProduct.deleteDialog.description}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -44,7 +47,7 @@ export function ProdukPinjamanDeleteDialog({
             disabled={isDeleting}
             className="md:w-[50%] w-full bg-slate-900 text-white hover:text-white hover:bg-slate-800 h-12 cursor-pointer"
           >
-            Batal
+            {shared.actions.cancel}
           </AlertDialogCancel>
           <AlertDialogAction
             className="bg-rose-600 hover:bg-rose-700 md:w-[50%] w-full h-12 cursor-pointer"
@@ -57,10 +60,10 @@ export function ProdukPinjamanDeleteDialog({
             {isDeleting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Menghapus...
+                {shared.actions.deleting}
               </>
             ) : (
-              "Ya, Hapus"
+              loanProduct.deleteDialog.confirmButton
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

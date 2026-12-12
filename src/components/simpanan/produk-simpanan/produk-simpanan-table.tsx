@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { idSavingsProduct } from "@/locales";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 interface ProdukSimpananTableProps {
@@ -93,7 +94,9 @@ export function ProdukSimpananTable({
     {
       accessorKey: "id",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">No.</div>
+        <div className="text-center font-semibold text-slate-900">
+          {idSavingsProduct.table.indexHeader}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="text-center font-medium text-muted-foreground">
@@ -109,7 +112,7 @@ export function ProdukSimpananTable({
           className="p-0 hover:bg-transparent font-semibold text-slate-900 justify-start cursor-pointer"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Nama
+          {idSavingsProduct.table.nameHeader}
           <ArrowUpDown className="ml-2 h-4 w-4 text-muted-foreground" />
         </Button>
       ),
@@ -120,7 +123,9 @@ export function ProdukSimpananTable({
     {
       accessorKey: "jenis",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">Jenis</div>
+        <div className="text-center font-semibold text-slate-900">
+          {idSavingsProduct.table.typeHeader}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="text-center font-medium text-slate-700">
@@ -131,7 +136,9 @@ export function ProdukSimpananTable({
     {
       accessorKey: "bunga",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">Bunga</div>
+        <div className="text-center font-semibold text-slate-900">
+          {idSavingsProduct.table.interestHeader}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="flex justify-center">
@@ -148,7 +155,7 @@ export function ProdukSimpananTable({
       accessorKey: "nominal",
       header: () => (
         <div className="text-center font-semibold text-slate-900">
-          Nominal/Jumlah (Rp)
+          {idSavingsProduct.table.depositHeader}
         </div>
       ),
       cell: ({ row }) => (
@@ -165,7 +172,9 @@ export function ProdukSimpananTable({
     {
       accessorKey: "keterangan",
       header: () => (
-        <div className="text-left font-semibold text-slate-900">Keterangan</div>
+        <div className="text-left font-semibold text-slate-900">
+          {idSavingsProduct.table.descriptionHeader}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="text-slate-700">{row.original.keterangan}</div>
@@ -177,7 +186,9 @@ export function ProdukSimpananTable({
     columns.push({
       id: "actions",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">Action</div>
+        <div className="text-center font-semibold text-slate-900">
+          {idSavingsProduct.table.actionsHeader}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="flex items-center gap-2 justify-center">
@@ -290,7 +301,7 @@ export function ProdukSimpananTable({
                       colSpan={columns.length}
                       className="h-24 text-center"
                     >
-                      Tidak ada data
+                      {idSavingsProduct.table.empty}
                     </TableCell>
                   </TableRow>
                 )}

@@ -1,0 +1,60 @@
+// Teks presentasi bersama (shared UI) dalam Bahasa Indonesia
+// prettier-ignore
+export const idShared = {
+  brandTitle: "KPRI Bina Sejahtera",
+  appSubtitle: "Dashboard Koperasi",
+  actions: {
+    save: "Simpan",
+    cancel: "Batal",
+    delete: "Hapus",
+    close: "Tutup",
+    edit: "Edit",
+    add: "Tambah",
+    loading: "Memuat...",
+    saving: "Menyimpan...",
+    deleting: "Menghapus...",
+    retry: "Coba Lagi",
+    backToDashboard: "Kembali ke Dashboard",
+  },
+  common: {
+    comingSoon: "Fitur Segera Hadir",
+    searchPlaceholder: "Cari...",
+    noData: "Tidak ada data.",
+    indexColumn: "No.",
+    actionsColumn: "Aksi",
+    fallbackDash: "-",
+  },
+  notFound: {
+    code: "404",
+    description: "Halaman yang Anda cari tidak ditemukan.",
+    backLink: "Kembali ke Dashboard",
+  },
+  errorPage: {
+    defaultTitle: "Terjadi Kesalahan",
+    unknownError: "Terjadi kesalahan yang tidak diketahui.",
+    timeoutError: "Koneksi internet lambat (Request Timeout). Silakan coba lagi.",
+    retryButton: "Coba Lagi",
+  },
+  pagination: {
+    perPageOption: (size: number) => `${size} / Halaman`,
+  },
+  profile: {
+    title: "Profil",
+    description: "Kelola profil akun Anda",
+  },
+  pages: {
+    bukuBesar: { greeting: "Buku Besar" },
+    transaksiUmum: { greeting: "Transaksi Umum" },
+    tutupBuku: { title: "Tutup Buku (Simpan Pinjam)", description: "Kelola tutup buku simpan pinjam", actionLabel: "Tambah Tutup Buku" },
+    pengajuanPinjaman: { greeting: "Pengajuan Pinjaman" },
+    tagihanPinjaman: { greeting: "Tagihan Pinjaman" },
+    tagihanSimpanan: { title: "Manajemen Tagihan", description: "Kelola tagihan koperasi", actionLabel: "Buat Tagihan" },
+    laporanTransaksiSimpanPinjam: { title: "Transaksi Anggota", description: "Lakukan transaksi anggota" },
+    transaksiAnggota: { title: "Rekapitulasi Simpanan", description: "Kelola akun akses koperasi" },
+    dashboard: { greeting: "Dashboard", testButton: "Tes Button", testBadge: "Hello" },
+    geraiRetail: { greeting: "Gerai Retail" },
+    laporanAkuntansi: { greeting: "Laporan Akuntansi" },
+    laporanRetail: { greeting: "Laporan Retail" },
+    migration: { greeting: "Migrasi Data" },
+  },
+};

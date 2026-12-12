@@ -23,6 +23,7 @@ import type {
 } from "./types";
 
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { idOfficer } from "@/locales";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import {
   Table,
@@ -96,7 +97,7 @@ export function PengurusTable({
   const columns: Array<ColumnDef<PengurusRecord>> = [
     {
       id: "index",
-      header: "No.",
+      header: idOfficer.table.indexHeader,
       cell: ({ row }) => {
         const index =
           pagination.pageIndex * pagination.pageSize + row.index + 1;
@@ -113,7 +114,7 @@ export function PengurusTable({
           className="p-0 hover:bg-transparent font-bold text-slate-900 justify-start cursor-pointer"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Anggota
+          {idOfficer.table.memberHeader}
           <ArrowUpDown className="ml-2 h-4 w-4 text-muted-foreground" />
         </Button>
       ),
@@ -138,7 +139,7 @@ export function PengurusTable({
     },
     {
       accessorKey: "jabatan",
-      header: "Jabatan",
+      header: idOfficer.table.positionHeader,
       cell: ({ row }) => (
         <div className="flex flex-col text-left text-sm">
           <span className="font-medium text-slate-900">
@@ -152,26 +153,26 @@ export function PengurusTable({
     },
     {
       accessorKey: "mulaiMenjabat",
-      header: "Mulai Menjabat",
+      header: idOfficer.table.startYearHeader,
       cell: ({ row }) => (
         <span className="text-sm">{row.original.mulaiMenjabat}</span>
       ),
     },
     {
       accessorKey: "selesaiMenjabat",
-      header: "Selesai Menjabat",
+      header: idOfficer.table.endYearHeader,
       cell: ({ row }) => (
         <span className="text-sm">{row.original.selesaiMenjabat ?? "-"}</span>
       ),
     },
     {
       accessorKey: "status",
-      header: "Status",
+      header: idOfficer.table.statusHeader,
       cell: ({ row }) =>
         row.original.status === "aktif" ? (
-          <Badge variant={"green"}>Aktif</Badge>
+          <Badge variant={"green"}>{idOfficer.status.aktif}</Badge>
         ) : (
-          <Badge variant={"secondary"}>Selesai</Badge>
+          <Badge variant={"secondary"}>{idOfficer.status.selesai}</Badge>
         ),
     },
   ];
@@ -179,7 +180,7 @@ export function PengurusTable({
   if (canManage || canDelete) {
     columns.push({
       id: "actions",
-      header: "Action",
+      header: idOfficer.table.actionsHeader,
       cell: ({ row }) => (
         <div className="flex items-center gap-2 justify-center">
           {canManage ? (
@@ -192,7 +193,7 @@ export function PengurusTable({
                   setEditing(row.original);
                   setEditOpen(true);
                 }}
-                title="Edit"
+                title={idOfficer.table.editTooltip}
               >
                 <Pencil className="h-4 w-4" />
               </Button>
@@ -206,7 +207,7 @@ export function PengurusTable({
                     setAkhiring(row.original);
                     setAkhiriOpen(true);
                   }}
-                  title="Akhiri Jabatan"
+                  title={idOfficer.table.endTooltip}
                 >
                   <Power className="h-4 w-4" />
                 </Button>
@@ -223,7 +224,7 @@ export function PengurusTable({
                 setDeleting(row.original);
                 setDeleteOpen(true);
               }}
-              title="Hapus"
+              title={idOfficer.table.deleteTooltip}
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -334,7 +335,7 @@ export function PengurusTable({
                       colSpan={columns.length}
                       className="h-24 text-center"
                     >
-                      Tidak ada pengurus ditemukan.
+                      {idOfficer.table.empty}
                     </TableCell>
                   </TableRow>
                 )}

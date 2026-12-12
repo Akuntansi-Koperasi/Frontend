@@ -7,6 +7,7 @@ import type {
   AnggotaUpsertPayload,
 } from "./types";
 import { Button } from "@/components/ui/button";
+import { idMember } from "@/locales";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -120,22 +121,22 @@ export function AnggotaAddDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Tambah Anggota Baru
+              {idMember.dialogs.addTitle}
             </DialogTitle>
             <DialogDescription>
-              Silakan masukkan data anggota baru
+              {idMember.dialogs.addDescription}
             </DialogDescription>
           </DialogHeader>
 
           <DialogBody className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label className="text-slate-600 font-medium">
-                Nama Lengkap*
+                {idMember.dialogs.nameLabel}
               </Label>
               <Input
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
-                placeholder="Masukkan nama"
+                placeholder={idMember.dialogs.namePlaceholder}
                 className="h-auto min-h-12 w-full px-4 py-3"
               />
               {namaError ? (
@@ -144,11 +145,13 @@ export function AnggotaAddDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label className="text-slate-600 font-medium">Email*</Label>
+              <Label className="text-slate-600 font-medium">
+                {idMember.dialogs.emailLabel}
+              </Label>
               <Input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Masukkan Email"
+                placeholder={idMember.dialogs.emailPlaceholder}
                 className="h-auto min-h-12 w-full px-4 py-3"
               />
               {emailError ? (
@@ -157,11 +160,13 @@ export function AnggotaAddDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label className="text-slate-600 font-medium">Nomor KTP</Label>
+              <Label className="text-slate-600 font-medium">
+                {idMember.dialogs.ktpLabel}
+              </Label>
               <Input
                 value={nomorKtp}
                 onChange={(e) => setNomorKtp(e.target.value)}
-                placeholder="Masukkan Nomor KTP"
+                placeholder={idMember.dialogs.ktpPlaceholder}
                 className="h-auto min-h-12 w-full px-4 py-3"
               />
               {ktpError ? (
@@ -171,12 +176,12 @@ export function AnggotaAddDialog({
 
             <div className="grid gap-2">
               <Label className="text-slate-600 font-medium">
-                Nomor Telepon*
+                {idMember.dialogs.phoneLabel}
               </Label>
               <Input
                 value={nomorTelepon}
                 onChange={(e) => setNomorTelepon(e.target.value)}
-                placeholder="Masukkan Nomor Telepon"
+                placeholder={idMember.dialogs.phonePlaceholder}
                 className="h-auto min-h-12 w-full px-4 py-3"
               />
               {telpError ? (
@@ -185,7 +190,9 @@ export function AnggotaAddDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label className="text-slate-600 font-medium">Gender*</Label>
+              <Label className="text-slate-600 font-medium">
+                {idMember.dialogs.genderLabel}
+              </Label>
               <Select
                 value={gender}
                 onValueChange={(v) => {
@@ -194,11 +201,17 @@ export function AnggotaAddDialog({
                 }}
               >
                 <SelectTrigger className="h-auto min-h-12 cursor-pointer w-full px-4 py-3">
-                  <SelectValue placeholder="Pilih Gender" />
+                  <SelectValue
+                    placeholder={idMember.dialogs.genderPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="pria">Pria</SelectItem>
-                  <SelectItem value="wanita">Wanita</SelectItem>
+                  <SelectItem value="pria">
+                    {idMember.options.gender.pria}
+                  </SelectItem>
+                  <SelectItem value="wanita">
+                    {idMember.options.gender.wanita}
+                  </SelectItem>
                 </SelectContent>
               </Select>
               {genderError ? (
@@ -208,7 +221,7 @@ export function AnggotaAddDialog({
 
             <div className="grid gap-2">
               <Label className="text-slate-600 font-medium">
-                Tanggal Masuk*
+                {idMember.dialogs.joinedAtLabel}
               </Label>
               <Input
                 type="date"
@@ -222,7 +235,9 @@ export function AnggotaAddDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label className="text-slate-600 font-medium">Status*</Label>
+              <Label className="text-slate-600 font-medium">
+                {idMember.dialogs.statusLabel}
+              </Label>
               <Select
                 value={status}
                 onValueChange={(v) => {
@@ -232,12 +247,20 @@ export function AnggotaAddDialog({
                 }}
               >
                 <SelectTrigger className="h-auto min-h-12 cursor-pointer w-full px-4 py-3">
-                  <SelectValue placeholder="Pilih Status" />
+                  <SelectValue
+                    placeholder={idMember.dialogs.statusPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="tetap">Tetap</SelectItem>
-                  <SelectItem value="tidak tetap">Tidak Tetap</SelectItem>
-                  <SelectItem value="keluar">Keluar</SelectItem>
+                  <SelectItem value="tetap">
+                    {idMember.options.status.tetap}
+                  </SelectItem>
+                  <SelectItem value="tidak tetap">
+                    {idMember.options.status.tidakTetap}
+                  </SelectItem>
+                  <SelectItem value="keluar">
+                    {idMember.options.status.keluar}
+                  </SelectItem>
                 </SelectContent>
               </Select>
               {statusError ? (
@@ -258,7 +281,7 @@ export function AnggotaAddDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
-              Batal
+              {idMember.dialogs.cancel}
             </Button>
             <Button
               type="submit"
@@ -266,7 +289,7 @@ export function AnggotaAddDialog({
               disabled={isLoading || !isFormValid}
             >
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Simpan
+              {idMember.dialogs.save}
             </Button>
           </DialogFooter>
         </DialogForm>

@@ -20,6 +20,7 @@ import { UserAddDialog } from "@/components/settings/users/user-add-dialog";
 import { UsersTable } from "@/components/settings/users/users-table";
 import HeaderComp from "@/components/shared/header-comp";
 import { SearchBar } from "@/components/shared/search-bar";
+import { idUser } from "@/locales";
 
 // ─── Search Params Schema ─────────────────────────────────────────────────────
 const usersSearchSchema = z.object({
@@ -147,12 +148,12 @@ function RouteComponent() {
     try {
       await createMutation.mutateAsync({ payload });
       setAddErrors(null);
-      toast.success("Pengguna berhasil dibuat");
+      toast.success(idUser.toasts.createSuccess);
       return true;
     } catch (err: any) {
-      const apiErr = normalizeApiErrors(err, "Gagal membuat pengguna");
+      const apiErr = normalizeApiErrors(err, idUser.toasts.createError);
       setAddErrors(apiErr);
-      toast.error(err?.message ?? "Gagal membuat pengguna");
+      toast.error(err?.message ?? idUser.toasts.createError);
       return false;
     }
   };
@@ -167,12 +168,12 @@ function RouteComponent() {
     try {
       await updateMutation.mutateAsync({ id, payload: { role_id } });
       setEditErrors(null);
-      toast.success("Pengguna berhasil diperbarui");
+      toast.success(idUser.toasts.updateSuccess);
       return true;
     } catch (err: any) {
-      const apiErr = normalizeApiErrors(err, "Gagal memperbarui pengguna");
+      const apiErr = normalizeApiErrors(err, idUser.toasts.updateError);
       setEditErrors(apiErr);
-      toast.error(err?.message ?? "Gagal memperbarui pengguna");
+      toast.error(err?.message ?? idUser.toasts.updateError);
       return false;
     }
   };
@@ -180,10 +181,10 @@ function RouteComponent() {
   const handleDelete = async (id: number) => {
     try {
       await deleteMutation.mutateAsync({ id });
-      toast.success("Pengguna berhasil dihapus");
+      toast.success(idUser.toasts.deleteSuccess);
       return true;
     } catch (err: any) {
-      toast.error(err?.message ?? "Gagal menghapus pengguna");
+      toast.error(err?.message ?? idUser.toasts.deleteError);
       return false;
     }
   };
@@ -191,10 +192,10 @@ function RouteComponent() {
   return (
     <>
       <HeaderComp
-        title="Manajemen Pengguna"
-        description="Kelola akun akses anggota"
+        title={idUser.page.title}
+        description={idUser.page.description}
         icon={<Plus />}
-        actionLabel={canManage ? "Aktifkan Pengguna" : undefined}
+        actionLabel={canManage ? idUser.page.actionLabel : undefined}
         onAction={canManage ? () => setOpen(true) : undefined}
       />
 
@@ -211,7 +212,7 @@ function RouteComponent() {
       />
 
       <SearchBar
-        placeholder="Cari pengguna..."
+        placeholder={idUser.page.searchPlaceholder}
         className="mb-4"
         value={searchQuery ?? ""}
         onChange={(event) => handleSearchChange(event.target.value)}

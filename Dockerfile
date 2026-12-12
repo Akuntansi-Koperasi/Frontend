@@ -25,7 +25,7 @@ COPY --from=builder --chown=nitrojs:nodejs /app/.output ./.output
 USER nitrojs
 EXPOSE 3000
 
-HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD curl -fsS "http://127.0.0.1:${PORT}/" >/dev/null || exit 1
 
 CMD ["node", ".output/server/index.mjs"]

@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { getLocaleDictionary } from "@/locales";
 
 interface CoaEditDialogProps {
   open: boolean;
@@ -38,6 +39,7 @@ export function CoaEditDialog({
   onEdit,
   isEditing = false,
 }: CoaEditDialogProps) {
+  const { chartOfAccount, shared } = getLocaleDictionary();
   const [namaAkun, setNamaAkun] = React.useState("");
   const [keterangan, setKeterangan] = React.useState("");
 
@@ -94,16 +96,22 @@ export function CoaEditDialog({
         <DialogForm onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">
-              Edit Data COA
+              {chartOfAccount.editDialog.title}
             </DialogTitle>
-            <DialogDescription>Silakan ubah data COA</DialogDescription>
+            <DialogDescription>
+              {chartOfAccount.editDialog.description}
+            </DialogDescription>
           </DialogHeader>
 
           <DialogBody className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label className="text-slate-600 font-medium">Kode Akun</Label>
+              <Label className="text-slate-600 font-medium">
+                {chartOfAccount.editDialog.codeLabel}
+              </Label>
               <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
-                <p className="font-medium text-slate-900">{coa?.kode ?? "-"}</p>
+                <p className="font-medium text-slate-900">
+                  {coa?.kode ?? shared.common.fallbackDash}
+                </p>
               </div>
             </div>
 
@@ -112,7 +120,8 @@ export function CoaEditDialog({
                 htmlFor="nama-akun-edit"
                 className="text-slate-600 font-medium"
               >
-                Nama Akun <span className="text-red-500">*</span>
+                {chartOfAccount.editDialog.nameLabel}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="nama-akun-edit"
@@ -124,10 +133,12 @@ export function CoaEditDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label className="text-slate-600 font-medium">Kategori</Label>
+              <Label className="text-slate-600 font-medium">
+                {chartOfAccount.editDialog.categoryLabel}
+              </Label>
               <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
                 <p className="font-medium text-slate-900">
-                  {coa?.kategori ?? "-"}
+                  {coa?.kategori ?? shared.common.fallbackDash}
                 </p>
               </div>
             </div>
@@ -137,12 +148,12 @@ export function CoaEditDialog({
                 htmlFor="keterangan-edit"
                 className="text-slate-600 font-medium"
               >
-                Keterangan
+                {chartOfAccount.editDialog.descriptionLabel}
               </Label>
               <Input
                 id="keterangan-edit"
                 type="text"
-                placeholder="Tambahkan keterangan akun..."
+                placeholder={chartOfAccount.editDialog.descriptionPlaceholder}
                 value={keterangan}
                 onChange={(e) => setKeterangan(e.target.value)}
                 className="h-auto min-h-12 w-full px-4 py-3"
@@ -158,7 +169,7 @@ export function CoaEditDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isEditing}
             >
-              Batal
+              {shared.actions.cancel}
             </Button>
             <Button
               type="submit"
@@ -166,7 +177,7 @@ export function CoaEditDialog({
               disabled={isEditing || !isFormValid}
             >
               {isEditing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Simpan
+              {shared.actions.save}
             </Button>
           </DialogFooter>
         </DialogForm>

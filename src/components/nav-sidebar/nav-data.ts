@@ -10,141 +10,142 @@ import {
   Store,
   Wallet,
 } from "lucide-react";
+import { idNavigation } from "@/locales";
 
 export const navItems = [
   {
-    title: "Dashboard",
+    title: idNavigation.sidebar.items.dashboard,
     url: "/dashboard",
     icon: House,
   },
   {
-    title: "Simpan Pinjam",
+    title: idNavigation.sidebar.items.simpanPinjam,
     icon: Coins,
     items: [
       {
-        title: "Transaksi Anggota",
+        title: idNavigation.sidebar.items.transaksiAnggota,
         url: "/simpan-pinjam/transaksi-anggota",
       },
       {
-        title: "Laporan Transaksi",
+        title: idNavigation.sidebar.items.laporanTransaksi,
         url: "/simpan-pinjam/laporan-transaksi",
       },
     ],
   },
   {
-    title: "Simpanan",
+    title: idNavigation.sidebar.items.simpanan,
     icon: Wallet,
     items: [
       {
-        title: "Produk Simpanan",
+        title: idNavigation.sidebar.items.produkSimpanan,
         url: "/simpanan/produk-simpanan",
         permission_class: "savings_products",
       },
       {
-        title: "Rekening Simpanan",
+        title: idNavigation.sidebar.items.rekeningSimpanan,
         url: "/simpanan/rekening-simpanan",
         permission_class: "savings_accounts",
       },
       {
-        title: "Tagihan",
+        title: idNavigation.sidebar.items.tagihanSimpanan,
         url: "/simpanan/tagihan",
       },
     ],
   },
   {
-    title: "Pinjaman",
+    title: idNavigation.sidebar.items.pinjaman,
     icon: HandCoins,
     items: [
       {
-        title: "Produk Pinjaman",
+        title: idNavigation.sidebar.items.produkPinjaman,
         url: "/pinjaman/produk-pinjaman",
         permission_class: "loan_products",
       },
       {
-        title: "Pengajuan Pinjaman",
+        title: idNavigation.sidebar.items.pengajuanPinjaman,
         url: "/pinjaman/pengajuan-pinjaman",
       },
       {
-        title: "Tagihan",
+        title: idNavigation.sidebar.items.tagihanPinjaman,
         url: "/pinjaman/tagihan",
       },
     ],
   },
   {
-    title: "Gerai / Retail",
+    title: idNavigation.sidebar.items.geraiRetail,
     url: "/gerai-retail",
     icon: School,
   },
   {
-    title: "Laporan Retail",
+    title: idNavigation.sidebar.items.laporanRetail,
     url: "/laporan-retail",
     icon: FileText,
   },
   {
-    title: "Akuntansi",
+    title: idNavigation.sidebar.items.akuntansi,
     icon: Banknote,
     items: [
       {
-        title: "Buku Besar",
+        title: idNavigation.sidebar.items.bukuBesar,
         url: "/akuntansi/buku-besar",
       },
       {
-        title: "Tutup Buku",
+        title: idNavigation.sidebar.items.tutupBuku,
         url: "/akuntansi/tutup-buku",
       },
       {
-        title: "Transaksi Umum",
+        title: idNavigation.sidebar.items.transaksiUmum,
         url: "/akuntansi/transaksi-umum",
       },
       {
-        title: "COA",
+        title: idNavigation.sidebar.items.coa,
         url: "/akuntansi/coa",
         permission_class: "chart_of_accounts",
       },
     ],
   },
   {
-    title: "Laporan Akuntansi",
+    title: idNavigation.sidebar.items.laporanAkuntansi,
     url: "/laporan-akuntansi",
     icon: FileMinus,
   },
   {
-    title: "Koperasi",
+    title: idNavigation.sidebar.items.koperasi,
     icon: Store,
     items: [
       {
-        title: "Anggota",
+        title: idNavigation.sidebar.items.anggota,
         url: "/koperasi/anggota",
         permission_class: "members",
       },
       {
-        title: "Pengurus Koperasi",
+        title: idNavigation.sidebar.items.pengurus,
         url: "/koperasi/pengurus",
         permission_class: "officers",
       },
       {
-        title: "Pengaturan Jabatan",
+        title: idNavigation.sidebar.items.jabatan,
         url: "/koperasi/jabatan",
         permission_class: "positions",
       },
     ],
   },
   {
-    title: "Pengaturan",
+    title: idNavigation.sidebar.items.pengaturan,
     icon: Settings,
     items: [
       {
-        title: "Pengguna",
+        title: idNavigation.sidebar.items.pengguna,
         url: "/settings/users",
         permission_class: "users",
       },
       {
-        title: "Peran",
+        title: idNavigation.sidebar.items.peran,
         url: "/settings/roles",
         permission_class: "roles",
       },
       {
-        title: "Migrasi",
+        title: idNavigation.sidebar.items.migrasi,
         url: "/settings/migration",
       },
     ],

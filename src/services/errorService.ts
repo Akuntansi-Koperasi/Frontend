@@ -1,5 +1,11 @@
 import { isAxiosError } from "axios";
-import { getErrorDictionary } from "@/locales";
+import {
+  API_MESSAGE_MAP,
+  DEFAULT_ERROR_MESSAGE,
+  ERROR_CODE_MAP,
+  HTTP_STATUS_FALLBACK,
+  getErrorDictionary,
+} from "@/locales";
 
 export type ApiErrorPayload = {
   status?: string;
@@ -62,13 +68,14 @@ const FIELD_ALIASES: Record<string, Array<string>> = {
 function normalizeErrors(
   errors: Record<string, Array<string>> | undefined,
   apiMessages: Record<string, string>,
+  defaultMessage: string,
 ): Record<string, Array<string>> | undefined {
   if (!errors || typeof errors !== "object") return undefined;
   const normalized: Record<string, Array<string>> = {};
 
   for (const [key, val] of Object.entries(errors)) {
     if (!Array.isArray(val) || val.length === 0) continue;
-    const translated = val.map((msg) => apiMessages[msg] ?? msg);
+    const translated = val.map((msg) => apiMessages[msg] ?? defaultMessage);
     normalized[key] = translated;
 
     const aliases = FIELD_ALIASES[key] as Array<string> | undefined;
@@ -84,7 +91,10 @@ function normalizeErrors(
   return Object.keys(normalized).length > 0 ? normalized : undefined;
 }
 
-export function extractErrorInfo(error: unknown): {
+export function extractErrorInfo(
+  error: unknown,
+  customMessage?: string,
+): {
   status?: number;
   code?: string;
   refId?: string;
@@ -100,7 +110,7 @@ export function extractErrorInfo(error: unknown): {
       code: error.code,
       refId: error.refId,
       rawMessage: error.rawMessage,
-      message: error.message,
+      message: customMessage || error.message,
       apiErrors: error.apiErrors,
     };
   }
@@ -108,20 +118,31 @@ export function extractErrorInfo(error: unknown): {
   if (isAxiosError(error)) {
     const status = error.response?.status;
     const payload = error.response?.data as ApiErrorPayload | undefined;
-    const rawMessage = payload?.message;
+    const rawMessage = payload?.message?.trim();
     const code = payload?.code;
     const refId = payload?.ref_id;
-    const apiErrors = normalizeErrors(payload?.errors, dict.apiMessages);
+    const apiErrors = normalizeErrors(
+      payload?.errors,
+      dict.apiMessages,
+      dict.defaultMessage,
+    );
 
     let message = dict.defaultMessage;
-    if (rawMessage && dict.apiMessages[rawMessage]) {
+    if (customMessage) {
+      message = customMessage;
+    } else if (
+      error.code === "ECONNABORTED" ||
+      /timeout/i.test(error.message || "")
+    ) {
+      message = dict.errorCodes.TIMEOUT;
+    } else if (!error.response || error.code === "ERR_NETWORK") {
+      message = dict.errorCodes.NETWORK_ERROR;
+    } else if (rawMessage && dict.apiMessages[rawMessage]) {
       message = dict.apiMessages[rawMessage];
     } else if (code && dict.errorCodes[code]) {
       message = dict.errorCodes[code];
     } else if (status && dict.httpStatus[status]) {
       message = dict.httpStatus[status];
-    } else if (rawMessage) {
-      message = rawMessage;
     }
 
     return {
@@ -135,14 +156,25 @@ export function extractErrorInfo(error: unknown): {
   }
 
   if (error instanceof Error) {
+    let message = dict.defaultMessage;
+    if (customMessage) {
+      message = customMessage;
+    } else if (dict.apiMessages[error.message]) {
+      message = dict.apiMessages[error.message];
+    } else if (/timeout/i.test(error.message)) {
+      message = dict.errorCodes.TIMEOUT;
+    } else if (/network/i.test(error.message)) {
+      message = dict.errorCodes.NETWORK_ERROR;
+    }
+
     return {
-      message: dict.apiMessages[error.message] ?? error.message,
+      message,
       rawMessage: error.message,
     };
   }
 
   return {
-    message: dict.defaultMessage,
+    message: customMessage ?? dict.defaultMessage,
   };
 }
 
@@ -157,6 +189,42 @@ export function handleApiError(error: unknown): never {
   });
 }
 
+export function handleApiErrorWithMessage(
+  error: unknown,
+  customMessage?: string,
+): never {
+  const info = extractErrorInfo(error, customMessage);
+  throw new ApiError(info.message, {
+    status: info.status,
+    code: info.code,
+    refId: info.refId,
+    rawMessage: info.rawMessage,
+    apiErrors: info.apiErrors,
+  });
+}
+
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof ApiError;
+}
+
+export function getErrorMessages(error: ApiError): Array<string> {
+  const messages: Array<string> = [];
+  const errors = error.apiErrors ?? {};
+  for (const fieldErrors of Object.values(errors)) {
+    if (Array.isArray(fieldErrors)) {
+      messages.push(...fieldErrors);
+    }
+  }
+  return messages;
+}
+
+export function getFieldError(
+  error: ApiError,
+  field: string,
+): string | undefined {
+  return error.apiErrors?.[field]?.[0];
+}
+
 export function getErrorMessage(
   error: unknown,
   fallback = getErrorDictionary().defaultMessage,
@@ -164,3 +232,10 @@ export function getErrorMessage(
   const info = extractErrorInfo(error);
   return info.message || fallback;
 }
+
+export {
+  API_MESSAGE_MAP,
+  ERROR_CODE_MAP,
+  HTTP_STATUS_FALLBACK,
+  DEFAULT_ERROR_MESSAGE,
+};

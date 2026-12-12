@@ -1,6 +1,14 @@
 import { AxiosError, AxiosHeaders } from "axios";
 import { describe, expect, it } from "vitest";
-import { ApiError, extractErrorInfo, handleApiError } from "./errorService";
+import {
+  ApiError,
+  extractErrorInfo,
+  getErrorMessages,
+  getFieldError,
+  handleApiError,
+  handleApiErrorWithMessage,
+  isApiError,
+} from "./errorService";
 
 function makeAxiosError(
   status: number,
@@ -85,5 +93,47 @@ describe("errorService", () => {
     });
 
     expect(() => handleApiError(err)).toThrowError(ApiError);
+  });
+
+  it("maps network and timeout errors to Indonesian messages", () => {
+    const netErr = new AxiosError("Network Error", "ERR_NETWORK");
+    expect(extractErrorInfo(netErr).message).toBe(
+      "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.",
+    );
+
+    const timeoutErr = new AxiosError(
+      "timeout of 5000ms exceeded",
+      "ECONNABORTED",
+    );
+    expect(extractErrorInfo(timeoutErr).message).toBe(
+      "Waktu permintaan habis. Silakan coba lagi.",
+    );
+  });
+
+  it("falls back to defaultMessage for unknown rawMessage and unknown status", () => {
+    const unknownErr = makeAxiosError(418, {
+      message: "Some unknown English message",
+    });
+    expect(extractErrorInfo(unknownErr).message).toBe(
+      "Terjadi kendala pada sistem. Silakan coba beberapa saat lagi.",
+    );
+  });
+
+  it("supports handleApiErrorWithMessage, isApiError, getErrorMessages, and getFieldError", () => {
+    const err = makeAxiosError(422, {
+      code: "VAL_001",
+      errors: { name: ["Name is required"] },
+    });
+
+    try {
+      handleApiErrorWithMessage(err, "Pesan khusus");
+    } catch (caught) {
+      expect(isApiError(caught)).toBe(true);
+      if (isApiError(caught)) {
+        expect(caught.message).toBe("Pesan khusus");
+        expect(getFieldError(caught, "name")).toBe("Nama wajib diisi.");
+        expect(getErrorMessages(caught)).toContain("Nama wajib diisi.");
+      }
+    }
   });
 });

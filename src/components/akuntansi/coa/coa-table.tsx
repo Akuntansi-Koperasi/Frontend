@@ -29,6 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { getLocaleDictionary } from "@/locales";
 
 interface CoaTableProps {
   data: Array<CoaRecord>;
@@ -79,6 +80,7 @@ export function CoaTable({
   onAddOpenChange,
   kategoriOptions,
 }: CoaTableProps) {
+  const { chartOfAccount, shared } = getLocaleDictionary();
   const [sorting, setSorting] = React.useState<SortingState>([]);
 
   const [editOpen, setEditOpen] = React.useState(false);
@@ -134,7 +136,9 @@ export function CoaTable({
     {
       id: "index",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">No.</div>
+        <div className="text-center font-semibold text-slate-900">
+          {shared.common.indexColumn}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="text-center font-medium text-muted-foreground">
@@ -150,7 +154,7 @@ export function CoaTable({
           className="p-0 hover:bg-transparent font-semibold text-slate-900 justify-start cursor-pointer"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Kode
+          {chartOfAccount.table.code}
           <ArrowUpDown className="ml-2 h-4 w-4 text-muted-foreground" />
         </Button>
       ),
@@ -161,7 +165,9 @@ export function CoaTable({
     {
       accessorKey: "namaAkun",
       header: () => (
-        <div className="font-semibold text-slate-900">Nama Akun</div>
+        <div className="font-semibold text-slate-900">
+          {chartOfAccount.table.name}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="font-medium text-slate-700">
@@ -172,7 +178,9 @@ export function CoaTable({
     {
       accessorKey: "kategori",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">Kategori</div>
+        <div className="text-center font-semibold text-slate-900">
+          {chartOfAccount.table.category}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="text-center font-medium text-slate-700">
@@ -184,19 +192,21 @@ export function CoaTable({
       accessorKey: "keterangan",
       header: () => (
         <div className="text-center font-semibold text-slate-900">
-          Keterangan
+          {chartOfAccount.table.description}
         </div>
       ),
       cell: ({ row }) => (
         <div className="text-center font-medium text-slate-500">
-          {row.original.keterangan || "Keterangan"}
+          {row.original.keterangan || chartOfAccount.table.descriptionFallback}
         </div>
       ),
     },
     {
       id: "actions",
       header: () => (
-        <div className="text-center font-semibold text-slate-900">Aksi</div>
+        <div className="text-center font-semibold text-slate-900">
+          {shared.common.actionsColumn}
+        </div>
       ),
       cell: ({ row }) => (
         <div className="flex items-center gap-2 justify-center">
@@ -322,7 +332,7 @@ export function CoaTable({
                       colSpan={columns.length}
                       className="h-24 text-center text-muted-foreground"
                     >
-                      Tidak ada data
+                      {chartOfAccount.table.empty}
                     </TableCell>
                   </TableRow>
                 )}

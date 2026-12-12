@@ -12,6 +12,7 @@ import { Toaster } from "sonner";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
 import type { QueryClient } from "@tanstack/react-query";
+import { idShared } from "@/locales";
 import { env } from "@/env";
 
 interface MyRouterContext {
@@ -36,7 +37,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "KPRI Bina Sejahtera",
+        title: idShared.brandTitle,
       },
     ],
     links: [
@@ -54,12 +55,10 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     // Komponen 404 Page Not Found
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center gap-4">
-        <h1 className="text-4xl font-bold">404</h1>
-        <p className="text-muted-foreground">
-          Halaman yang Anda cari tidak ditemukan.
-        </p>
+        <h1 className="text-4xl font-bold">{idShared.notFound.code}</h1>
+        <p className="text-muted-foreground">{idShared.notFound.description}</p>
         <Link to="/dashboard" className="text-blue-600 hover:underline">
-          Kembali ke Dashboard
+          {idShared.notFound.backLink}
         </Link>
       </div>
     );
