@@ -9,7 +9,10 @@ import { env } from "@/env";
 import { parseJwt } from "@/lib/jwt";
 
 export function getApiBaseUrl(): string {
-  const raw = env.VITE_API_URL.replace(/\/+$/, "");
+  const raw = (
+    (typeof process !== "undefined" ? process.env.SERVER_URL : undefined) ||
+    env.SERVER_URL
+  ).replace(/\/+$/, "");
   if (raw.endsWith("/api/v1")) return raw;
   if (raw.endsWith("/api")) return `${raw}/v1`;
   return `${raw}/api/v1`;
@@ -116,6 +119,7 @@ function isAuthEndpoint(url?: string): boolean {
 }
 
 api.interceptors.request.use(async (config) => {
+  config.baseURL = getApiBaseUrl();
   if (!isAuthEndpoint(config.url)) {
     let token = getCookie("token");
     const refreshToken = getCookie("refresh_token");

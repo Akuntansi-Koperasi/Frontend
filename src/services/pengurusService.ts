@@ -214,7 +214,7 @@ export const akhiriPengurus = createServerFn({ method: "POST" })
   .validator((data: { id: number }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.post<PengurusMutationResponse>(
+      const response = await api.patch<PengurusMutationResponse>(
         `/officers/${data.id}/end`,
       );
       return mapOfficer(response.data.data);

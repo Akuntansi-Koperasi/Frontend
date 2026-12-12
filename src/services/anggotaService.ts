@@ -228,7 +228,7 @@ export const aktifkanAnggota = createServerFn({ method: "POST" })
   .validator((data: { id: number; roleId: number }) => data)
   .handler(async ({ data }) => {
     try {
-      const response = await api.post<AnggotaMutationResponse>(
+      const response = await api.patch<AnggotaMutationResponse>(
         `/members/${data.id}/activate`,
         { role_id: data.roleId },
       );
